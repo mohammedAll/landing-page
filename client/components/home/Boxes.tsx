@@ -149,14 +149,14 @@ export default function Boxes() {
 
   return (
     <section
-      className="mx-auto max-w-[1200px] px-6 mt-10"
+      className="mx-auto max-w-[1200px] px-4 sm:px-6 mt-8 sm:mt-10"
       style={{
         paddingTop: pad,
         paddingBottom: pad,
         background: state.theme.boxesSectionBg,
       }}
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         {visible.map((b) => (
           <div
             key={b.id}
