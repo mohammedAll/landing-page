@@ -98,7 +98,7 @@ function Box({ id }: BoxProps) {
         </button>
       </DialogTrigger>
       <DialogContent
-        className="md:max-w-2xl lg:max-w-3xl"
+        className="md:max-w-2xl lg:max-w-3xl max-h-[80vh] overflow-y-auto"
         style={{
           background: modalStyle.bg || undefined,
           color: modalStyle.text || undefined,
@@ -108,20 +108,31 @@ function Box({ id }: BoxProps) {
             : undefined,
         }}
       >
-        <DialogHeader>
-          <DialogTitle>{box.title ?? "No Title"}</DialogTitle>
+        <DialogHeader className="pb-4">
+          <DialogTitle className="text-xl font-semibold leading-tight break-words">
+            {box.title ?? "No Title"}
+          </DialogTitle>
         </DialogHeader>
-        <div className="space-y-4">
+        <div className="space-y-4 overflow-hidden">
           {box.imageUrl && (
-            <img
-              src={box.imageUrl}
-              alt={box.title}
-              className="w-full h-64 object-cover rounded"
-            />
+            <div className="flex-shrink-0">
+              <img
+                src={box.imageUrl}
+                alt={box.title}
+                className="w-full h-64 object-cover rounded"
+                style={{ maxWidth: "100%" }}
+              />
+            </div>
           )}
           {box?.description && (
             <div
-              className="text-sm leading-6 whitespace-normal break-words overflow-x-hidden"
+              className="text-sm leading-6 break-words overflow-wrap-anywhere hyphens-auto prose prose-sm max-w-none"
+              style={{
+                wordWrap: "break-word",
+                overflowWrap: "anywhere",
+                whiteSpace: "pre-wrap",
+                maxWidth: "100%",
+              }}
               dangerouslySetInnerHTML={{ __html: box.description }}
             />
           )}
@@ -138,14 +149,14 @@ export default function Boxes() {
 
   return (
     <section
-      className="mx-auto max-w-[1200px] px-6 mt-10"
+      className="mx-auto max-w-[1200px] px-4 sm:px-6 mt-8 sm:mt-10"
       style={{
         paddingTop: pad,
         paddingBottom: pad,
         background: state.theme.boxesSectionBg,
       }}
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         {visible.map((b) => (
           <div
             key={b.id}

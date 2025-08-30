@@ -1,6 +1,26 @@
 import { useSiteConfig } from "@/state/site-config";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { GripVertical } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  GripVertical,
+  Plus,
+  Eye,
+  EyeOff,
+  Settings,
+  Trash2,
+} from "lucide-react";
+import { RichTextEditor } from "@/components/ui/rich-text-editor";
+import {
+  AdminPageHeader,
+  AdminCard,
+  AdminSection,
+  AdminButton,
+  AdminIconButton,
+  AdminInput,
+  AdminSelect,
+  AdminBadge,
+  AdminEmptyState,
+  AdminFormGroup,
+} from "@/components/admin/AdminUI";
 
 function expandShortHex(hex?: string): string | undefined {
   if (!hex) return hex;
@@ -10,85 +30,6 @@ function expandShortHex(hex?: string): string | undefined {
     return `#${r}${r}${g}${g}${b}${b}`;
   }
   return hex;
-}
-
-function RichTextEditor({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (html: string) => void;
-}) {
-  const [html, setHtml] = useState<string>(value || "");
-  const ref = useRef<HTMLDivElement | null>(null);
-  useEffect(() => setHtml(value || ""), [value]);
-  const focusEditor = () => ref.current && ref.current.focus();
-  const exec = (cmd: string, arg?: string) => {
-    focusEditor();
-    document.execCommand(cmd, false, arg);
-    onChange(ref.current?.innerHTML || "");
-  };
-  const insertEmoji = (emoji: string) => {
-    focusEditor();
-    document.execCommand("insertText", false, emoji);
-    onChange(ref.current?.innerHTML || "");
-  };
-  return (
-    <div className="border rounded">
-      <div className="flex flex-wrap gap-1 p-2 border-b text-xs">
-        <button
-          onClick={() => exec("bold")}
-          className="px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200"
-        >
-          B
-        </button>
-        <button
-          onClick={() => exec("italic")}
-          className="px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200"
-        >
-          I
-        </button>
-        <button
-          onClick={() => exec("underline")}
-          className="px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200"
-        >
-          U
-        </button>
-        <button
-          onClick={() => exec("insertUnorderedList")}
-          className="px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200"
-        >
-          • List
-        </button>
-        <button
-          onClick={() => exec("formatBlock", "H3")}
-          className="px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200"
-        >
-          H3
-        </button>
-        <button
-          onClick={() => exec("formatBlock", "P")}
-          className="px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200"
-        >
-          P
-        </button>
-        <button
-          onClick={() => insertEmoji("😊")}
-          className="px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200"
-        >
-          😊
-        </button>
-      </div>
-      <div
-        ref={ref}
-        contentEditable
-        suppressContentEditableWarning
-        className="min-h-[100px] p-3 text-sm whitespace-pre-wrap break-words"
-        onInput={(e) => onChange((e.target as HTMLDivElement).innerHTML)}
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
-    </div>
-  );
 }
 
 export default function BoxesAdmin() {
@@ -163,21 +104,29 @@ export default function BoxesAdmin() {
   );
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-semibold">Boxes Management</h2>
-        <button
-          onClick={add}
-          className="text-sm px-3 py-2 rounded-md bg-neutral-800 text-white"
-        >
-          Add Box
-        </button>
-      </div>
-      <div className="space-y-3">
+    <div className="space-y-8">
+      <AdminPageHeader
+        title="Content Boxes"
+        description="Create and manage feature boxes, cards, and content sections for your website."
+        action={
+          <div className="flex items-center gap-3">
+            <div className="text-sm text-gray-600">
+              {state.boxes.filter((b) => !b.hidden).length} visible /{" "}
+              {state.boxes.length} total
+            </div>
+            <AdminButton onClick={add}>
+              <Plus className="h-4 w-4 mr-2" />
+              Add Box
+            </AdminButton>
+          </div>
+        }
+      />
+
+      <div className="space-y-6">
         {items.map(({ live, draft }, i) => (
-          <div
+          <AdminCard
             key={live.id}
-            className="bg-white p-4 rounded-md border"
+            className="relative"
             onDragOver={(e) => e.preventDefault()}
             onDrop={() => onDrop(i)}
           >
@@ -216,21 +165,29 @@ export default function BoxesAdmin() {
                 }
                 className="w-24 border rounded px-2 py-1 text-sm"
               />
-              <button
+              <AdminIconButton
+                variant="secondary"
+                size="small"
                 onClick={() => toggle(live.id)}
-                className="text-xs px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200"
+                title={live.hidden ? "Show box" : "Hide box"}
               >
-                {live.hidden ? "Show" : "Hide"}
-              </button>
-              <button
+                {live.hidden ? (
+                  <Eye className="h-3 w-3" />
+                ) : (
+                  <EyeOff className="h-3 w-3" />
+                )}
+              </AdminIconButton>
+              <AdminIconButton
+                variant="danger"
+                size="small"
                 onClick={() => remove(live.id)}
-                className="text-xs px-2 py-1 rounded bg-red-100 hover:bg-red-200"
+                title="Delete box"
               >
-                Delete
-              </button>
+                <Trash2 className="h-3 w-3" />
+              </AdminIconButton>
             </div>
 
-            <div className="mt-3 grid md:grid-cols-2 gap-4">
+            <div className="mt-3 grid lg:grid-cols-2 gap-4">
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
                   {draft.imageUrl && (
@@ -647,16 +604,13 @@ export default function BoxesAdmin() {
                 />
 
                 <div className="flex items-center justify-end gap-2">
-                  <button
-                    onClick={() => apply(live.id)}
-                    className="text-sm px-3 py-2 rounded-md bg-brand-600 text-white"
-                  >
-                    Apply
-                  </button>
+                  <AdminButton onClick={() => apply(live.id)} variant="primary">
+                    Apply Changes
+                  </AdminButton>
                 </div>
               </div>
             </div>
-          </div>
+          </AdminCard>
         ))}
       </div>
       <div className="text-sm text-neutral-600 mt-3">
