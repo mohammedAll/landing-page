@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { ContactFormData, ContactResponse } from "@shared/api";
-import { User, Mail, Pencil, MessageSquare, Phone, Globe, Tag } from "lucide-react";
+import {
+  User,
+  Mail,
+  Pencil,
+  MessageSquare,
+  Phone,
+  Globe,
+  Tag,
+} from "lucide-react";
 import { useSiteConfig } from "@/state/site-config";
 
 interface ExtendedContactFormData extends ContactFormData {

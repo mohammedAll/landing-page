@@ -1,29 +1,29 @@
 import { useSiteConfig } from "@/state/site-config";
 import { AdminPageHeader, AdminCard } from "@/components/admin/AdminUI";
-import { 
-  Images, 
-  Box, 
-  Building2, 
-  MessageSquare, 
-  TrendingUp, 
+import {
+  Images,
+  Box,
+  Building2,
+  MessageSquare,
+  TrendingUp,
   Users,
   Activity,
-  Clock
+  Clock,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
-function StatCard({ 
-  title, 
-  value, 
-  icon, 
+function StatCard({
+  title,
+  value,
+  icon,
   description,
-  trend 
-}: { 
-  title: string; 
-  value: string | number; 
-  icon: React.ReactNode; 
+  trend,
+}: {
+  title: string;
+  value: string | number;
+  icon: React.ReactNode;
   description?: string;
-  trend?: { value: string; type: 'up' | 'down' | 'neutral' };
+  trend?: { value: string; type: "up" | "down" | "neutral" };
 }) {
   return (
     <AdminCard className="relative overflow-hidden">
@@ -39,11 +39,18 @@ function StatCard({
               <p className="text-sm text-gray-600 mt-1">{description}</p>
             )}
             {trend && (
-              <div className={`flex items-center mt-2 text-sm ${
-                trend.type === 'up' ? 'text-green-600' : 
-                trend.type === 'down' ? 'text-red-600' : 'text-gray-600'
-              }`}>
-                <TrendingUp className={`h-4 w-4 mr-1 ${trend.type === 'down' ? 'rotate-180' : ''}`} />
+              <div
+                className={`flex items-center mt-2 text-sm ${
+                  trend.type === "up"
+                    ? "text-green-600"
+                    : trend.type === "down"
+                      ? "text-red-600"
+                      : "text-gray-600"
+                }`}
+              >
+                <TrendingUp
+                  className={`h-4 w-4 mr-1 ${trend.type === "down" ? "rotate-180" : ""}`}
+                />
                 {trend.value}
               </div>
             )}
@@ -54,16 +61,16 @@ function StatCard({
   );
 }
 
-function ActivityItem({ 
-  icon, 
-  title, 
-  description, 
-  timestamp 
-}: { 
-  icon: React.ReactNode; 
-  title: string; 
-  description: string; 
-  timestamp: string; 
+function ActivityItem({
+  icon,
+  title,
+  description,
+  timestamp,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  timestamp: string;
 }) {
   return (
     <div className="flex items-start space-x-3 p-4 hover:bg-gray-50 rounded-lg transition-colors">
@@ -101,7 +108,9 @@ export default function DashboardAdmin() {
       } catch {
         // Fallback to localStorage
         try {
-          const messages = JSON.parse(localStorage.getItem("contactMessages") || "[]");
+          const messages = JSON.parse(
+            localStorage.getItem("contactMessages") || "[]",
+          );
           setMessageCount(messages.length);
           setUnreadCount(messages.filter((m: any) => !m.read).length);
         } catch {
@@ -117,9 +126,9 @@ export default function DashboardAdmin() {
     return () => clearInterval(interval);
   }, []);
 
-  const visibleBoxes = state.boxes.filter(b => !b.hidden).length;
-  const visibleLogos = state.logos.filter(l => !l.hidden).length;
-  const visibleSlides = state.slides.filter(s => !s.hidden).length;
+  const visibleBoxes = state.boxes.filter((b) => !b.hidden).length;
+  const visibleLogos = state.logos.filter((l) => !l.hidden).length;
+  const visibleSlides = state.slides.filter((s) => !s.hidden).length;
 
   return (
     <div className="space-y-8">
@@ -136,27 +145,33 @@ export default function DashboardAdmin() {
           icon={<Images className="h-5 w-5" />}
           description={`${state.slides.length} total (${state.slides.length - visibleSlides} hidden)`}
         />
-        
+
         <StatCard
           title="Content Boxes"
           value={visibleBoxes}
           icon={<Box className="h-5 w-5" />}
           description={`${state.boxes.length} total (${state.boxes.length - visibleBoxes} hidden)`}
         />
-        
+
         <StatCard
           title="Brand Logos"
           value={visibleLogos}
           icon={<Building2 className="h-5 w-5" />}
           description={`${state.logos.length} total (${state.logos.length - visibleLogos} hidden)`}
         />
-        
+
         <StatCard
           title="Messages"
           value={messageCount}
           icon={<MessageSquare className="h-5 w-5" />}
-          description={unreadCount > 0 ? `${unreadCount} unread` : "All messages read"}
-          trend={unreadCount > 0 ? { value: `${unreadCount} new`, type: 'up' } : undefined}
+          description={
+            unreadCount > 0 ? `${unreadCount} unread` : "All messages read"
+          }
+          trend={
+            unreadCount > 0
+              ? { value: `${unreadCount} new`, type: "up" }
+              : undefined
+          }
         />
       </div>
 
@@ -166,44 +181,52 @@ export default function DashboardAdmin() {
         <AdminCard className="space-y-4">
           <div className="flex items-center space-x-2">
             <Activity className="h-5 w-5 text-gray-400" />
-            <h3 className="text-lg font-semibold text-gray-900">Quick Actions</h3>
+            <h3 className="text-lg font-semibold text-gray-900">
+              Quick Actions
+            </h3>
           </div>
           <div className="space-y-3">
-            <a 
-              href="/admin/boxes" 
+            <a
+              href="/admin/boxes"
               className="block p-3 border border-gray-200 rounded-lg hover:border-brand-300 hover:bg-brand-50 transition-colors group"
             >
               <div className="flex items-center space-x-3">
                 <Box className="h-5 w-5 text-gray-400 group-hover:text-brand-600" />
                 <div>
                   <p className="font-medium text-gray-900">Add Content Box</p>
-                  <p className="text-sm text-gray-600">Create new feature box</p>
+                  <p className="text-sm text-gray-600">
+                    Create new feature box
+                  </p>
                 </div>
               </div>
             </a>
-            
-            <a 
-              href="/admin/contact" 
+
+            <a
+              href="/admin/contact"
               className="block p-3 border border-gray-200 rounded-lg hover:border-brand-300 hover:bg-brand-50 transition-colors group"
             >
               <div className="flex items-center space-x-3">
                 <MessageSquare className="h-5 w-5 text-gray-400 group-hover:text-brand-600" />
                 <div>
                   <p className="font-medium text-gray-900">View Messages</p>
-                  <p className="text-sm text-gray-600">Manage contact inquiries</p>
+                  <p className="text-sm text-gray-600">
+                    Manage contact inquiries
+                  </p>
                 </div>
               </div>
             </a>
-            
-            <a 
-              href="/admin/colors" 
+
+            <a
+              href="/admin/colors"
               className="block p-3 border border-gray-200 rounded-lg hover:border-brand-300 hover:bg-brand-50 transition-colors group"
             >
               <div className="flex items-center space-x-3">
                 <div className="h-5 w-5 bg-gradient-to-br from-blue-500 to-purple-600 rounded group-hover:scale-110 transition-transform" />
                 <div>
                   <p className="font-medium text-gray-900">Customize Theme</p>
-                  <p className="text-sm text-gray-600">Update colors & styling</p>
+                  <p className="text-sm text-gray-600">
+                    Update colors & styling
+                  </p>
                 </div>
               </div>
             </a>
@@ -215,7 +238,9 @@ export default function DashboardAdmin() {
           <AdminCard className="space-y-4">
             <div className="flex items-center space-x-2">
               <Clock className="h-5 w-5 text-gray-400" />
-              <h3 className="text-lg font-semibold text-gray-900">Recent Activity</h3>
+              <h3 className="text-lg font-semibold text-gray-900">
+                Recent Activity
+              </h3>
             </div>
             <div className="space-y-2">
               <ActivityItem
@@ -243,25 +268,30 @@ export default function DashboardAdmin() {
 
       {/* Site Health */}
       <AdminCard className="space-y-4">
-        <h3 className="text-lg font-semibold text-gray-900">Site Health & Tips</h3>
+        <h3 className="text-lg font-semibold text-gray-900">
+          Site Health & Tips
+        </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
             <div className="flex items-center space-x-2 mb-2">
               <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-              <p className="text-sm font-medium text-green-800">All Systems Operational</p>
+              <p className="text-sm font-medium text-green-800">
+                All Systems Operational
+              </p>
             </div>
             <p className="text-sm text-green-700">
               Your site is running smoothly. All content is properly configured.
             </p>
           </div>
-          
+
           <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <div className="flex items-center space-x-2 mb-2">
               <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
               <p className="text-sm font-medium text-blue-800">Pro Tip</p>
             </div>
             <p className="text-sm text-blue-700">
-              Consider adding more content boxes to showcase your key features and services.
+              Consider adding more content boxes to showcase your key features
+              and services.
             </p>
           </div>
         </div>
@@ -276,10 +306,13 @@ export default function DashboardAdmin() {
             </div>
           </div>
           <div className="flex-1">
-            <h3 className="text-lg font-semibold text-gray-900 mb-2">Need Help?</h3>
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">
+              Need Help?
+            </h3>
             <p className="text-gray-700 mb-4">
-              All changes are saved automatically and applied to your live site in real-time. 
-              Use the sidebar navigation to manage different sections of your website.
+              All changes are saved automatically and applied to your live site
+              in real-time. Use the sidebar navigation to manage different
+              sections of your website.
             </p>
             <div className="flex flex-wrap gap-2">
               <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-white text-gray-700 border border-gray-300">

@@ -52,7 +52,9 @@ export default function SiteHeader() {
           ) : (
             <span className="inline-block h-6 w-6 sm:h-8 sm:w-8 rounded-md bg-gradient-to-br from-sky-500 to-cyan-400" />
           )}
-          <span className="truncate max-w-[150px] sm:max-w-none">{state.header.logoText}</span>
+          <span className="truncate max-w-[150px] sm:max-w-none">
+            {state.header.logoText}
+          </span>
         </a>
 
         {/* Desktop Navigation */}
@@ -94,7 +96,11 @@ export default function SiteHeader() {
           className="md:hidden z-20 relative p-2 text-neutral-700 hover:text-neutral-900"
           aria-label="Toggle menu"
         >
-          {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {mobileMenuOpen ? (
+            <X className="h-5 w-5" />
+          ) : (
+            <Menu className="h-5 w-5" />
+          )}
         </button>
 
         {/* Mobile Menu */}

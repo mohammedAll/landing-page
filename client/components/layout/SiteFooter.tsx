@@ -1,4 +1,11 @@
-import { Linkedin, Instagram, Twitter, Facebook, Github, Youtube } from "lucide-react";
+import {
+  Linkedin,
+  Instagram,
+  Twitter,
+  Facebook,
+  Github,
+  Youtube,
+} from "lucide-react";
 
 import { useSiteConfig } from "@/state/site-config";
 import { bgStyleFrom } from "@/lib/background";
@@ -50,30 +57,42 @@ export default function SiteFooter() {
               {state.header.logoText}
             </h3>
             <p className="text-sm opacity-80 leading-relaxed">
-              We craft reliable web platforms and modern digital experiences with
-              a focus on performance and usability.
+              We craft reliable web platforms and modern digital experiences
+              with a focus on performance and usability.
             </p>
           </div>
           <div>
             <h3 className="text-lg font-semibold mb-3">Quick Links</h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <a href="#" className="opacity-80 hover:opacity-100 hover:underline transition-opacity">
+                <a
+                  href="#"
+                  className="opacity-80 hover:opacity-100 hover:underline transition-opacity"
+                >
                   About
                 </a>
               </li>
               <li>
-                <a href="#" className="opacity-80 hover:opacity-100 hover:underline transition-opacity">
+                <a
+                  href="#"
+                  className="opacity-80 hover:opacity-100 hover:underline transition-opacity"
+                >
                   Services
                 </a>
               </li>
               <li>
-                <a href="#contact" className="opacity-80 hover:opacity-100 hover:underline transition-opacity">
+                <a
+                  href="#contact"
+                  className="opacity-80 hover:opacity-100 hover:underline transition-opacity"
+                >
                   Contact
                 </a>
               </li>
               <li>
-                <a href="/admin" className="opacity-80 hover:opacity-100 hover:underline transition-opacity">
+                <a
+                  href="/admin"
+                  className="opacity-80 hover:opacity-100 hover:underline transition-opacity"
+                >
                   Admin Panel
                 </a>
               </li>
@@ -111,9 +130,7 @@ export default function SiteFooter() {
         <div className="border-t border-white/20 pt-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm opacity-80">
             <span>{state.footer.text}</span>
-            {state.footer.extraText && (
-              <span>{state.footer.extraText}</span>
-            )}
+            {state.footer.extraText && <span>{state.footer.extraText}</span>}
           </div>
         </div>
       </div>

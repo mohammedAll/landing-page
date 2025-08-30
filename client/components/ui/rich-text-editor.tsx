@@ -1,8 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import EmojiPicker, { EmojiClickData } from "emoji-picker-react";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Bold, Italic, Underline, List, Heading3, Type, Smile } from "lucide-react";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Bold,
+  Italic,
+  Underline,
+  List,
+  Heading3,
+  Type,
+  Smile,
+} from "lucide-react";
 
 interface RichTextEditorProps {
   value: string;
@@ -56,17 +68,17 @@ export function RichTextEditor({
     // Allow Ctrl+B, Ctrl+I, etc.
     if (e.ctrlKey || e.metaKey) {
       switch (e.key) {
-        case 'b':
+        case "b":
           e.preventDefault();
-          executeCommand('bold');
+          executeCommand("bold");
           break;
-        case 'i':
+        case "i":
           e.preventDefault();
-          executeCommand('italic');
+          executeCommand("italic");
           break;
-        case 'u':
+        case "u":
           e.preventDefault();
-          executeCommand('underline');
+          executeCommand("underline");
           break;
       }
     }
@@ -74,42 +86,44 @@ export function RichTextEditor({
 
   const toolbarButtons = [
     {
-      command: 'bold',
+      command: "bold",
       icon: Bold,
-      title: 'Bold (Ctrl+B)',
-      isActive: () => document.queryCommandState('bold'),
+      title: "Bold (Ctrl+B)",
+      isActive: () => document.queryCommandState("bold"),
     },
     {
-      command: 'italic',
+      command: "italic",
       icon: Italic,
-      title: 'Italic (Ctrl+I)',
-      isActive: () => document.queryCommandState('italic'),
+      title: "Italic (Ctrl+I)",
+      isActive: () => document.queryCommandState("italic"),
     },
     {
-      command: 'underline',
+      command: "underline",
       icon: Underline,
-      title: 'Underline (Ctrl+U)',
-      isActive: () => document.queryCommandState('underline'),
+      title: "Underline (Ctrl+U)",
+      isActive: () => document.queryCommandState("underline"),
     },
     {
-      command: 'insertUnorderedList',
+      command: "insertUnorderedList",
       icon: List,
-      title: 'Bullet List',
-      isActive: () => document.queryCommandState('insertUnorderedList'),
+      title: "Bullet List",
+      isActive: () => document.queryCommandState("insertUnorderedList"),
     },
     {
-      command: 'formatBlock',
-      value: 'h3',
+      command: "formatBlock",
+      value: "h3",
       icon: Heading3,
-      title: 'Heading 3',
-      isActive: () => document.queryCommandValue('formatBlock') === 'h3',
+      title: "Heading 3",
+      isActive: () => document.queryCommandValue("formatBlock") === "h3",
     },
     {
-      command: 'formatBlock',
-      value: 'p',
+      command: "formatBlock",
+      value: "p",
       icon: Type,
-      title: 'Paragraph',
-      isActive: () => document.queryCommandValue('formatBlock') === 'p' || document.queryCommandValue('formatBlock') === 'div',
+      title: "Paragraph",
+      isActive: () =>
+        document.queryCommandValue("formatBlock") === "p" ||
+        document.queryCommandValue("formatBlock") === "div",
     },
   ];
 
@@ -135,7 +149,7 @@ export function RichTextEditor({
             </Button>
           );
         })}
-        
+
         {/* Emoji Picker */}
         <Popover open={showEmojiPicker} onOpenChange={setShowEmojiPicker}>
           <PopoverTrigger asChild>
@@ -166,10 +180,10 @@ export function RichTextEditor({
         contentEditable
         suppressContentEditableWarning
         className="min-h-[120px] p-3 text-sm focus:outline-none"
-        style={{ 
-          wordWrap: 'break-word', 
-          overflowWrap: 'break-word',
-          whiteSpace: 'pre-wrap'
+        style={{
+          wordWrap: "break-word",
+          overflowWrap: "break-word",
+          whiteSpace: "pre-wrap",
         }}
         onInput={updateContent}
         onKeyDown={handleKeyDown}
@@ -177,7 +191,7 @@ export function RichTextEditor({
         dangerouslySetInnerHTML={{ __html: html }}
         data-placeholder={placeholder}
       />
-      
+
       {/* Placeholder styling */}
       <style jsx>{`
         [contenteditable]:empty:before {

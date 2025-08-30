@@ -1,6 +1,13 @@
 import { useSiteConfig } from "@/state/site-config";
 import { useEffect, useMemo, useState } from "react";
-import { GripVertical, Plus, Eye, EyeOff, Settings, Trash2 } from "lucide-react";
+import {
+  GripVertical,
+  Plus,
+  Eye,
+  EyeOff,
+  Settings,
+  Trash2,
+} from "lucide-react";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import {
   AdminPageHeader,
@@ -12,7 +19,7 @@ import {
   AdminSelect,
   AdminBadge,
   AdminEmptyState,
-  AdminFormGroup
+  AdminFormGroup,
 } from "@/components/admin/AdminUI";
 
 function expandShortHex(hex?: string): string | undefined {
@@ -104,7 +111,8 @@ export default function BoxesAdmin() {
         action={
           <div className="flex items-center gap-3">
             <div className="text-sm text-gray-600">
-              {state.boxes.filter(b => !b.hidden).length} visible / {state.boxes.length} total
+              {state.boxes.filter((b) => !b.hidden).length} visible /{" "}
+              {state.boxes.length} total
             </div>
             <AdminButton onClick={add}>
               <Plus className="h-4 w-4 mr-2" />
@@ -163,7 +171,11 @@ export default function BoxesAdmin() {
                 onClick={() => toggle(live.id)}
                 title={live.hidden ? "Show box" : "Hide box"}
               >
-                {live.hidden ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+                {live.hidden ? (
+                  <Eye className="h-3 w-3" />
+                ) : (
+                  <EyeOff className="h-3 w-3" />
+                )}
               </AdminIconButton>
               <AdminIconButton
                 variant="danger"
@@ -592,10 +604,7 @@ export default function BoxesAdmin() {
                 />
 
                 <div className="flex items-center justify-end gap-2">
-                  <AdminButton
-                    onClick={() => apply(live.id)}
-                    variant="primary"
-                  >
+                  <AdminButton onClick={() => apply(live.id)} variant="primary">
                     Apply Changes
                   </AdminButton>
                 </div>

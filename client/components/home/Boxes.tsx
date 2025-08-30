@@ -120,7 +120,7 @@ function Box({ id }: BoxProps) {
                 src={box.imageUrl}
                 alt={box.title}
                 className="w-full h-64 object-cover rounded"
-                style={{ maxWidth: '100%' }}
+                style={{ maxWidth: "100%" }}
               />
             </div>
           )}
@@ -128,10 +128,10 @@ function Box({ id }: BoxProps) {
             <div
               className="text-sm leading-6 break-words overflow-wrap-anywhere hyphens-auto prose prose-sm max-w-none"
               style={{
-                wordWrap: 'break-word',
-                overflowWrap: 'anywhere',
-                whiteSpace: 'pre-wrap',
-                maxWidth: '100%'
+                wordWrap: "break-word",
+                overflowWrap: "anywhere",
+                whiteSpace: "pre-wrap",
+                maxWidth: "100%",
               }}
               dangerouslySetInnerHTML={{ __html: box.description }}
             />

@@ -1,9 +1,21 @@
 import { useEffect, useState } from "react";
 import { MessageItem } from "@shared/api";
-import { Search, Edit, Check, X, Trash2, Filter, Download, RefreshCw, MessageSquare, Globe, Tag } from "lucide-react";
-import { 
-  AdminPageHeader, 
-  AdminCard, 
+import {
+  Search,
+  Edit,
+  Check,
+  X,
+  Trash2,
+  Filter,
+  Download,
+  RefreshCw,
+  MessageSquare,
+  Globe,
+  Tag,
+} from "lucide-react";
+import {
+  AdminPageHeader,
+  AdminCard,
   AdminSection,
   AdminButton,
   AdminIconButton,
@@ -11,7 +23,7 @@ import {
   AdminSelect,
   AdminBadge,
   AdminEmptyState,
-  AdminFormGroup
+  AdminFormGroup,
 } from "@/components/admin/AdminUI";
 
 interface Msg extends MessageItem {}
@@ -47,12 +59,12 @@ const INQUIRY_TYPES = [
 ];
 
 function getCountryFlag(countryCode?: string): string {
-  const country = COUNTRIES.find(c => c.code === countryCode);
+  const country = COUNTRIES.find((c) => c.code === countryCode);
   return country ? country.flag : "🌍";
 }
 
 function getCountryName(countryCode?: string): string {
-  const country = COUNTRIES.find(c => c.code === countryCode);
+  const country = COUNTRIES.find((c) => c.code === countryCode);
   return country ? country.name : countryCode || "Unknown";
 }
 
@@ -82,26 +94,27 @@ export default function ContactAdmin() {
   // Filter messages based on country, type, and search query
   useEffect(() => {
     let filtered = [...msgs];
-    
+
     if (filterCountry) {
-      filtered = filtered.filter(m => m.country === filterCountry);
+      filtered = filtered.filter((m) => m.country === filterCountry);
     }
-    
+
     if (filterType) {
-      filtered = filtered.filter(m => m.type === filterType);
+      filtered = filtered.filter((m) => m.type === filterType);
     }
-    
+
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase().trim();
-      filtered = filtered.filter(m => 
-        m.name.toLowerCase().includes(query) ||
-        m.email.toLowerCase().includes(query) ||
-        m.subject.toLowerCase().includes(query) ||
-        m.message.toLowerCase().includes(query) ||
-        (m.mobile && m.mobile.includes(query))
+      filtered = filtered.filter(
+        (m) =>
+          m.name.toLowerCase().includes(query) ||
+          m.email.toLowerCase().includes(query) ||
+          m.subject.toLowerCase().includes(query) ||
+          m.message.toLowerCase().includes(query) ||
+          (m.mobile && m.mobile.includes(query)),
       );
     }
-    
+
     setFilteredMsgs(filtered);
   }, [msgs, filterCountry, filterType, searchQuery]);
 
@@ -171,7 +184,7 @@ export default function ContactAdmin() {
 
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
-      setSelectedIds(new Set(filteredMsgs.map(m => m.id)));
+      setSelectedIds(new Set(filteredMsgs.map((m) => m.id)));
     } else {
       setSelectedIds(new Set());
     }
@@ -188,13 +201,13 @@ export default function ContactAdmin() {
   };
 
   const bulkApprove = async () => {
-    const promises = Array.from(selectedIds).map(id => approve(id, true));
+    const promises = Array.from(selectedIds).map((id) => approve(id, true));
     await Promise.all(promises);
     setSelectedIds(new Set());
   };
 
   const bulkDelete = async () => {
-    const promises = Array.from(selectedIds).map(id => remove(id));
+    const promises = Array.from(selectedIds).map((id) => remove(id));
     await Promise.all(promises);
     setSelectedIds(new Set());
   };
@@ -206,10 +219,10 @@ export default function ContactAdmin() {
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric'
+    return date.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
     });
   };
 
@@ -266,8 +279,8 @@ export default function ContactAdmin() {
         title="Filters & Search"
         description="Filter messages by country, type, or search through content."
         action={
-          <AdminButton 
-            variant="ghost" 
+          <AdminButton
+            variant="ghost"
             size="small"
             onClick={() => {
               setFilterCountry("");
@@ -336,19 +349,11 @@ export default function ContactAdmin() {
             <span className="text-sm font-medium text-blue-900">
               {selectedIds.size} selected
             </span>
-            <AdminButton
-              size="small"
-              variant="success"
-              onClick={bulkApprove}
-            >
+            <AdminButton size="small" variant="success" onClick={bulkApprove}>
               <Check className="h-4 w-4 mr-1" />
               Approve All
             </AdminButton>
-            <AdminButton
-              size="small"
-              variant="danger"
-              onClick={bulkDelete}
-            >
+            <AdminButton size="small" variant="danger" onClick={bulkDelete}>
               <Trash2 className="h-4 w-4 mr-1" />
               Delete All
             </AdminButton>
@@ -365,32 +370,53 @@ export default function ContactAdmin() {
                 <th className="p-4 text-left">
                   <input
                     type="checkbox"
-                    checked={filteredMsgs.length > 0 && selectedIds.size === filteredMsgs.length}
+                    checked={
+                      filteredMsgs.length > 0 &&
+                      selectedIds.size === filteredMsgs.length
+                    }
                     onChange={(e) => handleSelectAll(e.target.checked)}
                     className="rounded border-gray-300 text-brand-600 focus:ring-brand-500"
                   />
                 </th>
-                <th className="p-4 text-left font-semibold text-gray-900">ID</th>
-                <th className="p-4 text-left font-semibold text-gray-900">Country</th>
-                <th className="p-4 text-left font-semibold text-gray-900">Type</th>
-                <th className="p-4 text-left font-semibold text-gray-900">Contact</th>
-                <th className="p-4 text-left font-semibold text-gray-900">Subject</th>
-                <th className="p-4 text-left font-semibold text-gray-900">Message</th>
-                <th className="p-4 text-left font-semibold text-gray-900">Date</th>
-                <th className="p-4 text-left font-semibold text-gray-900">Actions</th>
+                <th className="p-4 text-left font-semibold text-gray-900">
+                  ID
+                </th>
+                <th className="p-4 text-left font-semibold text-gray-900">
+                  Country
+                </th>
+                <th className="p-4 text-left font-semibold text-gray-900">
+                  Type
+                </th>
+                <th className="p-4 text-left font-semibold text-gray-900">
+                  Contact
+                </th>
+                <th className="p-4 text-left font-semibold text-gray-900">
+                  Subject
+                </th>
+                <th className="p-4 text-left font-semibold text-gray-900">
+                  Message
+                </th>
+                <th className="p-4 text-left font-semibold text-gray-900">
+                  Date
+                </th>
+                <th className="p-4 text-left font-semibold text-gray-900">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
               {filteredMsgs.map((msg) => (
-                <tr 
-                  key={msg.id} 
-                  className={`hover:bg-gray-50 transition-colors ${!msg.read ? 'bg-blue-50' : ''}`}
+                <tr
+                  key={msg.id}
+                  className={`hover:bg-gray-50 transition-colors ${!msg.read ? "bg-blue-50" : ""}`}
                 >
                   <td className="p-4">
                     <input
                       type="checkbox"
                       checked={selectedIds.has(msg.id)}
-                      onChange={(e) => handleSelectMessage(msg.id, e.target.checked)}
+                      onChange={(e) =>
+                        handleSelectMessage(msg.id, e.target.checked)
+                      }
                       className="rounded border-gray-300 text-brand-600 focus:ring-brand-500"
                     />
                   </td>
@@ -398,12 +424,16 @@ export default function ContactAdmin() {
                     <div className="flex items-center gap-2">
                       <span>{msg.id.substring(0, 8)}...</span>
                       {!msg.read && <AdminBadge variant="info">NEW</AdminBadge>}
-                      {msg.approved && <AdminBadge variant="success">APPROVED</AdminBadge>}
+                      {msg.approved && (
+                        <AdminBadge variant="success">APPROVED</AdminBadge>
+                      )}
                     </div>
                   </td>
                   <td className="p-4">
                     <div className="flex items-center gap-2">
-                      <span className="text-lg">{getCountryFlag(msg.country)}</span>
+                      <span className="text-lg">
+                        {getCountryFlag(msg.country)}
+                      </span>
                       <span className="text-sm text-gray-600">
                         {msg.country || "N/A"}
                       </span>
@@ -416,10 +446,14 @@ export default function ContactAdmin() {
                   </td>
                   <td className="p-4">
                     <div className="space-y-1">
-                      <div className="font-medium text-gray-900">{msg.name}</div>
+                      <div className="font-medium text-gray-900">
+                        {msg.name}
+                      </div>
                       <div className="text-xs text-gray-600">{msg.email}</div>
                       {msg.mobile && (
-                        <div className="text-xs text-gray-600">{msg.mobile}</div>
+                        <div className="text-xs text-gray-600">
+                          {msg.mobile}
+                        </div>
                       )}
                     </div>
                   </td>
@@ -441,7 +475,9 @@ export default function ContactAdmin() {
                       <AdminIconButton
                         variant="primary"
                         size="small"
-                        onClick={() => setEditingId(editingId === msg.id ? null : msg.id)}
+                        onClick={() =>
+                          setEditingId(editingId === msg.id ? null : msg.id)
+                        }
                         title="Edit message"
                       >
                         <Edit className="h-3 w-3" />
@@ -452,7 +488,11 @@ export default function ContactAdmin() {
                         onClick={() => approve(msg.id, !msg.approved)}
                         title={msg.approved ? "Unapprove" : "Approve"}
                       >
-                        {msg.approved ? <X className="h-3 w-3" /> : <Check className="h-3 w-3" />}
+                        {msg.approved ? (
+                          <X className="h-3 w-3" />
+                        ) : (
+                          <Check className="h-3 w-3" />
+                        )}
                       </AdminIconButton>
                       <AdminIconButton
                         variant="danger"
@@ -475,8 +515,8 @@ export default function ContactAdmin() {
             icon={<MessageSquare className="h-12 w-12" />}
             title="No messages found"
             description={
-              msgs.length === 0 
-                ? "No contact messages have been received yet." 
+              msgs.length === 0
+                ? "No contact messages have been received yet."
                 : "Try adjusting your search or filter criteria."
             }
             action={
