@@ -1,6 +1,7 @@
 import { useSiteConfig } from "@/state/site-config";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { GripVertical } from "lucide-react";
+import { RichTextEditor } from "@/components/ui/rich-text-editor";
 
 function expandShortHex(hex?: string): string | undefined {
   if (!hex) return hex;
@@ -10,85 +11,6 @@ function expandShortHex(hex?: string): string | undefined {
     return `#${r}${r}${g}${g}${b}${b}`;
   }
   return hex;
-}
-
-function RichTextEditor({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (html: string) => void;
-}) {
-  const [html, setHtml] = useState<string>(value || "");
-  const ref = useRef<HTMLDivElement | null>(null);
-  useEffect(() => setHtml(value || ""), [value]);
-  const focusEditor = () => ref.current && ref.current.focus();
-  const exec = (cmd: string, arg?: string) => {
-    focusEditor();
-    document.execCommand(cmd, false, arg);
-    onChange(ref.current?.innerHTML || "");
-  };
-  const insertEmoji = (emoji: string) => {
-    focusEditor();
-    document.execCommand("insertText", false, emoji);
-    onChange(ref.current?.innerHTML || "");
-  };
-  return (
-    <div className="border rounded">
-      <div className="flex flex-wrap gap-1 p-2 border-b text-xs">
-        <button
-          onClick={() => exec("bold")}
-          className="px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200"
-        >
-          B
-        </button>
-        <button
-          onClick={() => exec("italic")}
-          className="px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200"
-        >
-          I
-        </button>
-        <button
-          onClick={() => exec("underline")}
-          className="px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200"
-        >
-          U
-        </button>
-        <button
-          onClick={() => exec("insertUnorderedList")}
-          className="px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200"
-        >
-          • List
-        </button>
-        <button
-          onClick={() => exec("formatBlock", "H3")}
-          className="px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200"
-        >
-          H3
-        </button>
-        <button
-          onClick={() => exec("formatBlock", "P")}
-          className="px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200"
-        >
-          P
-        </button>
-        <button
-          onClick={() => insertEmoji("😊")}
-          className="px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200"
-        >
-          😊
-        </button>
-      </div>
-      <div
-        ref={ref}
-        contentEditable
-        suppressContentEditableWarning
-        className="min-h-[100px] p-3 text-sm whitespace-pre-wrap break-words"
-        onInput={(e) => onChange((e.target as HTMLDivElement).innerHTML)}
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
-    </div>
-  );
 }
 
 export default function BoxesAdmin() {
