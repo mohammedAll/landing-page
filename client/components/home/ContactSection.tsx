@@ -257,8 +257,9 @@ export default function ContactSection() {
               <textarea
                 value={form.message}
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
-                placeholder="Message"
-                className="w-full min-h-[140px] rounded-xl bg-[#2a2a2a] pl-10 pr-3 py-3 border border-[#444] placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                placeholder="Tell us about your project or inquiry..."
+                rows={5}
+                className="w-full min-h-[120px] sm:min-h-[140px] rounded-xl bg-[#2a2a2a] pl-10 pr-3 py-3 border border-[#444] placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-500 text-sm resize-y"
               />
             </Field>
           </div>
