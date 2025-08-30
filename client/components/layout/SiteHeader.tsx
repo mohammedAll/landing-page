@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { Globe, Mail } from "lucide-react";
+import { Globe, Mail, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSiteConfig } from "@/state/site-config";
 import { bgStyleFrom } from "@/lib/background";
