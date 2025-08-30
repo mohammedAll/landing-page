@@ -85,13 +85,15 @@ export default function ContactSection() {
   }, []);
 
   const validate = (): boolean => {
-    const e: Partial<Record<keyof ContactFormData, string>> = {};
+    const e: Partial<Record<keyof ExtendedContactFormData, string>> = {};
     if (!form.name.trim()) e.name = "Name is required";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
       e.email = "Valid email required";
     if (!form.subject.trim()) e.subject = "Subject is required";
     if (form.message.trim().length < 10)
       e.message = "Message must be at least 10 characters";
+    if (!form.country) e.country = "Please select your country";
+    if (!form.type) e.type = "Please select inquiry type";
     setErrors(e);
     return Object.keys(e).length === 0;
   };
