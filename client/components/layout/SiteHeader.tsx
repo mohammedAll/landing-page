@@ -7,6 +7,7 @@ import { bgStyleFrom } from "@/lib/background";
 export default function SiteHeader() {
   const { state } = useSiteConfig();
   const [count, setCount] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   useEffect(() => {
     let stop = false;
     const load = async () => {
