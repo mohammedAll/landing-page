@@ -157,18 +157,22 @@ export default function BoxesAdmin() {
                 }
                 className="w-24 border rounded px-2 py-1 text-sm"
               />
-              <button
+              <AdminIconButton
+                variant="secondary"
+                size="small"
                 onClick={() => toggle(live.id)}
-                className="text-xs px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200"
+                title={live.hidden ? "Show box" : "Hide box"}
               >
-                {live.hidden ? "Show" : "Hide"}
-              </button>
-              <button
+                {live.hidden ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+              </AdminIconButton>
+              <AdminIconButton
+                variant="danger"
+                size="small"
                 onClick={() => remove(live.id)}
-                className="text-xs px-2 py-1 rounded bg-red-100 hover:bg-red-200"
+                title="Delete box"
               >
-                Delete
-              </button>
+                <Trash2 className="h-3 w-3" />
+              </AdminIconButton>
             </div>
 
             <div className="mt-3 grid lg:grid-cols-2 gap-4">
