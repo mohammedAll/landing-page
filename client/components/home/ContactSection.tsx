@@ -68,7 +68,7 @@ export default function ContactSection() {
     mobile: "",
   });
   const [errors, setErrors] = useState<
-    Partial<Record<keyof ContactFormData, string>>
+    Partial<Record<keyof ExtendedContactFormData, string>>
   >({});
   const [status, setStatus] = useState<string>("");
   const recaptchaRef = useRef<HTMLDivElement | null>(null);
