@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 import { MessageItem } from "@shared/api";
-import { Search, Edit, Check, X, Trash2, Filter, Download, RefreshCw } from "lucide-react";
-import {
-  AdminPageHeader,
-  AdminCard,
+import { Search, Edit, Check, X, Trash2, Filter, Download, RefreshCw, MessageSquare, Globe, Tag } from "lucide-react";
+import { 
+  AdminPageHeader, 
+  AdminCard, 
   AdminSection,
   AdminButton,
   AdminIconButton,
   AdminInput,
   AdminSelect,
   AdminBadge,
-  AdminEmptyState
+  AdminEmptyState,
+  AdminFormGroup
 } from "@/components/admin/AdminUI";
 
 interface Msg extends MessageItem {}
@@ -66,17 +67,14 @@ export default function ContactAdmin() {
 
   const load = async () => {
     try {
-      // First try to load from API
       const response = await fetch("/api/messages");
       if (response.ok) {
         const data = await response.json();
         setMsgs(data.items || []);
       } else {
-        // Fallback to localStorage
         setMsgs(JSON.parse(localStorage.getItem("contactMessages") || "[]"));
       }
     } catch {
-      // Fallback to localStorage
       setMsgs(JSON.parse(localStorage.getItem("contactMessages") || "[]"));
     }
   };
@@ -113,8 +111,7 @@ export default function ContactAdmin() {
     window.addEventListener("storage", onAny);
     window.addEventListener("contact-messages-change", onAny as any);
 
-    // Set up polling for real-time updates
-    const interval = setInterval(load, 5000); // Check for updates every 5 seconds
+    const interval = setInterval(load, 5000);
 
     return () => {
       window.removeEventListener("storage", onAny);
@@ -131,10 +128,9 @@ export default function ContactAdmin() {
         body: JSON.stringify({ read }),
       });
       if (response.ok) {
-        load(); // Reload to get updated data
+        load();
       }
     } catch (error) {
-      // Fallback to localStorage
       const arr = msgs.map((m) => (m.id === id ? { ...m, read } : m));
       setMsgs(arr);
       localStorage.setItem("contactMessages", JSON.stringify(arr));
@@ -150,7 +146,7 @@ export default function ContactAdmin() {
         body: JSON.stringify({ approved }),
       });
       if (response.ok) {
-        load(); // Reload to get updated data
+        load();
       }
     } catch (error) {
       console.error("Failed to update approval status:", error);
@@ -163,10 +159,9 @@ export default function ContactAdmin() {
         method: "DELETE",
       });
       if (response.ok) {
-        load(); // Reload to get updated data
+        load();
       }
     } catch (error) {
-      // Fallback to localStorage
       const arr = msgs.filter((m) => m.id !== id);
       setMsgs(arr);
       localStorage.setItem("contactMessages", JSON.stringify(arr));
@@ -242,133 +237,171 @@ export default function ContactAdmin() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">Contact Messages</h2>
-        <div className="text-sm text-gray-600">
-          Total: {filteredMsgs.length} messages
-        </div>
-      </div>
+    <div className="space-y-8">
+      <AdminPageHeader
+        title="Contact Messages"
+        description="Manage and respond to customer inquiries and contact form submissions."
+        action={
+          <div className="flex items-center gap-3">
+            <AdminIconButton
+              variant="secondary"
+              onClick={load}
+              title="Refresh messages"
+            >
+              <RefreshCw className="h-4 w-4" />
+            </AdminIconButton>
+            <AdminButton variant="secondary">
+              <Download className="h-4 w-4 mr-2" />
+              Export
+            </AdminButton>
+            <div className="text-sm font-medium text-gray-600">
+              {filteredMsgs.length} of {msgs.length}
+            </div>
+          </div>
+        }
+      />
 
       {/* Filters and Search */}
-      <div className="bg-white p-4 rounded-lg border space-y-4">
+      <AdminSection
+        title="Filters & Search"
+        description="Filter messages by country, type, or search through content."
+        action={
+          <AdminButton 
+            variant="ghost" 
+            size="small"
+            onClick={() => {
+              setFilterCountry("");
+              setFilterType("");
+              setSearchQuery("");
+            }}
+          >
+            Clear Filters
+          </AdminButton>
+        }
+      >
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          {/* Search */}
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Quick search..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+          <AdminFormGroup label="Search">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <AdminInput
+                type="text"
+                placeholder="Search messages..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+          </AdminFormGroup>
+
+          <AdminFormGroup label="Country">
+            <AdminSelect
+              value={filterCountry}
+              onChange={(e) => setFilterCountry(e.target.value)}
+            >
+              <option value="">All Countries</option>
+              {COUNTRIES.map((country) => (
+                <option key={country.code} value={country.code}>
+                  {country.flag} {country.name}
+                </option>
+              ))}
+            </AdminSelect>
+          </AdminFormGroup>
+
+          <AdminFormGroup label="Type">
+            <AdminSelect
+              value={filterType}
+              onChange={(e) => setFilterType(e.target.value)}
+            >
+              <option value="">All Types</option>
+              {INQUIRY_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
+            </AdminSelect>
+          </AdminFormGroup>
+
+          <AdminFormGroup label="Recipient Email">
+            <AdminInput
+              value={recipient}
+              onChange={(e) => saveRecipient(e.target.value)}
+              placeholder="admin@company.com"
             />
-          </div>
-
-          {/* Country Filter */}
-          <select
-            value={filterCountry}
-            onChange={(e) => setFilterCountry(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-          >
-            <option value="">All Countries</option>
-            {COUNTRIES.map((country) => (
-              <option key={country.code} value={country.code}>
-                {country.flag} {country.name}
-              </option>
-            ))}
-          </select>
-
-          {/* Type Filter */}
-          <select
-            value={filterType}
-            onChange={(e) => setFilterType(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-          >
-            <option value="">All Types</option>
-            {INQUIRY_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {type}
-              </option>
-            ))}
-          </select>
-
-          {/* Recipient Email */}
-          <input
-            value={recipient}
-            onChange={(e) => saveRecipient(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
-            placeholder="Recipient email"
-          />
+          </AdminFormGroup>
         </div>
 
         {/* Bulk Actions */}
         {selectedIds.size > 0 && (
-          <div className="flex items-center gap-4 p-3 bg-blue-50 rounded-md">
+          <div className="flex items-center gap-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <span className="text-sm font-medium text-blue-900">
               {selectedIds.size} selected
             </span>
-            <button
+            <AdminButton
+              size="small"
+              variant="success"
               onClick={bulkApprove}
-              className="inline-flex items-center gap-1 px-3 py-1 bg-green-100 text-green-800 rounded-md text-sm hover:bg-green-200"
             >
-              <Check className="h-4 w-4" />
+              <Check className="h-4 w-4 mr-1" />
               Approve All
-            </button>
-            <button
+            </AdminButton>
+            <AdminButton
+              size="small"
+              variant="danger"
               onClick={bulkDelete}
-              className="inline-flex items-center gap-1 px-3 py-1 bg-red-100 text-red-800 rounded-md text-sm hover:bg-red-200"
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2 className="h-4 w-4 mr-1" />
               Delete All
-            </button>
+            </AdminButton>
           </div>
         )}
-      </div>
+      </AdminSection>
 
       {/* Messages Table */}
-      <div className="bg-white rounded-lg border overflow-hidden">
+      <AdminCard padding="none">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 border-b">
+            <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                <th className="p-3 text-left">
+                <th className="p-4 text-left">
                   <input
                     type="checkbox"
                     checked={filteredMsgs.length > 0 && selectedIds.size === filteredMsgs.length}
                     onChange={(e) => handleSelectAll(e.target.checked)}
-                    className="rounded border-gray-300"
+                    className="rounded border-gray-300 text-brand-600 focus:ring-brand-500"
                   />
                 </th>
-                <th className="p-3 text-left font-medium text-gray-900">ID</th>
-                <th className="p-3 text-left font-medium text-gray-900">Country</th>
-                <th className="p-3 text-left font-medium text-gray-900">Type</th>
-                <th className="p-3 text-left font-medium text-gray-900">Name</th>
-                <th className="p-3 text-left font-medium text-gray-900">Mobile</th>
-                <th className="p-3 text-left font-medium text-gray-900">Subject</th>
-                <th className="p-3 text-left font-medium text-gray-900">Message</th>
-                <th className="p-3 text-left font-medium text-gray-900">Date</th>
-                <th className="p-3 text-left font-medium text-gray-900">Actions</th>
+                <th className="p-4 text-left font-semibold text-gray-900">ID</th>
+                <th className="p-4 text-left font-semibold text-gray-900">Country</th>
+                <th className="p-4 text-left font-semibold text-gray-900">Type</th>
+                <th className="p-4 text-left font-semibold text-gray-900">Contact</th>
+                <th className="p-4 text-left font-semibold text-gray-900">Subject</th>
+                <th className="p-4 text-left font-semibold text-gray-900">Message</th>
+                <th className="p-4 text-left font-semibold text-gray-900">Date</th>
+                <th className="p-4 text-left font-semibold text-gray-900">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
               {filteredMsgs.map((msg) => (
                 <tr 
                   key={msg.id} 
-                  className={`hover:bg-gray-50 ${!msg.read ? 'bg-blue-50' : ''}`}
+                  className={`hover:bg-gray-50 transition-colors ${!msg.read ? 'bg-blue-50' : ''}`}
                 >
-                  <td className="p-3">
+                  <td className="p-4">
                     <input
                       type="checkbox"
                       checked={selectedIds.has(msg.id)}
                       onChange={(e) => handleSelectMessage(msg.id, e.target.checked)}
-                      className="rounded border-gray-300"
+                      className="rounded border-gray-300 text-brand-600 focus:ring-brand-500"
                     />
                   </td>
-                  <td className="p-3 text-gray-900 font-mono text-xs">
-                    {msg.id.substring(0, 8)}...
+                  <td className="p-4 text-gray-900 font-mono text-xs">
+                    <div className="flex items-center gap-2">
+                      <span>{msg.id.substring(0, 8)}...</span>
+                      {!msg.read && <AdminBadge variant="info">NEW</AdminBadge>}
+                      {msg.approved && <AdminBadge variant="success">APPROVED</AdminBadge>}
+                    </div>
                   </td>
-                  <td className="p-3">
+                  <td className="p-4">
                     <div className="flex items-center gap-2">
                       <span className="text-lg">{getCountryFlag(msg.country)}</span>
                       <span className="text-sm text-gray-600">
@@ -376,66 +409,59 @@ export default function ContactAdmin() {
                       </span>
                     </div>
                   </td>
-                  <td className="p-3">
-                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-800">
+                  <td className="p-4">
+                    <AdminBadge variant="default">
                       {msg.type || "Other"}
-                    </span>
+                    </AdminBadge>
                   </td>
-                  <td className="p-3 font-medium text-gray-900">
-                    <div>
-                      <div>{msg.name}</div>
-                      <div className="text-xs text-gray-500">{msg.email}</div>
+                  <td className="p-4">
+                    <div className="space-y-1">
+                      <div className="font-medium text-gray-900">{msg.name}</div>
+                      <div className="text-xs text-gray-600">{msg.email}</div>
+                      {msg.mobile && (
+                        <div className="text-xs text-gray-600">{msg.mobile}</div>
+                      )}
                     </div>
                   </td>
-                  <td className="p-3 text-gray-600">
-                    {msg.mobile ? (
-                      <a href={`tel:${msg.mobile}`} className="text-brand-600 hover:underline">
-                        {msg.mobile}
-                      </a>
-                    ) : (
-                      <span className="text-gray-400">—</span>
-                    )}
-                  </td>
-                  <td className="p-3 text-gray-900 max-w-xs">
+                  <td className="p-4 text-gray-900 max-w-xs">
                     <div className="truncate" title={msg.subject}>
                       {truncateText(msg.subject, 30)}
                     </div>
                   </td>
-                  <td className="p-3 text-gray-600 max-w-xs">
+                  <td className="p-4 text-gray-600 max-w-xs">
                     <div className="truncate" title={msg.message}>
                       {truncateText(msg.message, 40)}
                     </div>
                   </td>
-                  <td className="p-3 text-gray-600 text-xs">
+                  <td className="p-4 text-gray-600 text-xs">
                     {formatDate(msg.at || Date.now().toString())}
                   </td>
-                  <td className="p-3">
-                    <div className="flex items-center gap-2">
-                      <button
+                  <td className="p-4">
+                    <div className="flex items-center gap-1">
+                      <AdminIconButton
+                        variant="primary"
+                        size="small"
                         onClick={() => setEditingId(editingId === msg.id ? null : msg.id)}
-                        className="p-1 text-blue-600 hover:bg-blue-100 rounded"
-                        title="Edit"
+                        title="Edit message"
                       >
-                        <Edit className="h-4 w-4" />
-                      </button>
-                      <button
+                        <Edit className="h-3 w-3" />
+                      </AdminIconButton>
+                      <AdminIconButton
+                        variant={msg.approved ? "warning" : "success"}
+                        size="small"
                         onClick={() => approve(msg.id, !msg.approved)}
-                        className={`p-1 rounded ${
-                          msg.approved 
-                            ? 'text-orange-600 hover:bg-orange-100' 
-                            : 'text-green-600 hover:bg-green-100'
-                        }`}
                         title={msg.approved ? "Unapprove" : "Approve"}
                       >
-                        {msg.approved ? <X className="h-4 w-4" /> : <Check className="h-4 w-4" />}
-                      </button>
-                      <button
+                        {msg.approved ? <X className="h-3 w-3" /> : <Check className="h-3 w-3" />}
+                      </AdminIconButton>
+                      <AdminIconButton
+                        variant="danger"
+                        size="small"
                         onClick={() => remove(msg.id)}
-                        className="p-1 text-red-600 hover:bg-red-100 rounded"
-                        title="Delete"
+                        title="Delete message"
                       >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                        <Trash2 className="h-3 w-3" />
+                      </AdminIconButton>
                     </div>
                   </td>
                 </tr>
@@ -445,33 +471,45 @@ export default function ContactAdmin() {
         </div>
 
         {filteredMsgs.length === 0 && (
-          <div className="p-8 text-center text-gray-500">
-            <div className="text-4xl mb-4">📬</div>
-            <div className="text-lg font-medium mb-2">No messages found</div>
-            <div className="text-sm">
-              {msgs.length === 0 
-                ? "No messages have been received yet." 
-                : "Try adjusting your search or filter criteria."}
+          <AdminEmptyState
+            icon={<MessageSquare className="h-12 w-12" />}
+            title="No messages found"
+            description={
+              msgs.length === 0 
+                ? "No contact messages have been received yet." 
+                : "Try adjusting your search or filter criteria."
+            }
+            action={
+              msgs.length === 0 ? (
+                <AdminButton onClick={load}>
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  Refresh
+                </AdminButton>
+              ) : undefined
+            }
+          />
+        )}
+      </AdminCard>
+
+      {/* Legend */}
+      {filteredMsgs.length > 0 && (
+        <AdminCard className="bg-gray-50">
+          <div className="flex items-center gap-6 text-sm">
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-3 bg-blue-100 border border-blue-200 rounded"></div>
+              <span className="text-gray-600">Unread messages</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <AdminBadge variant="info">NEW</AdminBadge>
+              <span className="text-gray-600">Unread</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <AdminBadge variant="success">APPROVED</AdminBadge>
+              <span className="text-gray-600">Approved</span>
             </div>
           </div>
-        )}
-      </div>
-
-      {/* Status Indicators */}
-      <div className="flex items-center gap-4 text-xs text-gray-600">
-        <div className="flex items-center gap-2">
-          <div className="w-3 h-3 bg-blue-100 rounded"></div>
-          <span>Unread</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-3 h-3 bg-green-100 rounded"></div>
-          <span>Approved</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-3 h-3 bg-gray-100 rounded"></div>
-          <span>Read</span>
-        </div>
-      </div>
+        </AdminCard>
+      )}
     </div>
   );
 }
