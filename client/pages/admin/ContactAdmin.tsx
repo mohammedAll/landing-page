@@ -180,7 +180,7 @@ export default function ContactAdmin() {
     } catch {}
   };
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[400px_1fr] gap-6">
+    <div className="grid grid-cols-1 xl:grid-cols-[400px_1fr] gap-4 lg:gap-6">
       <div>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-semibold">Messages ({filteredMsgs.length})</h2>
