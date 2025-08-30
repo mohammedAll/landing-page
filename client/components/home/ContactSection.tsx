@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { ContactFormData, ContactResponse } from "@shared/api";
-import { User, Mail, Pencil, MessageSquare } from "lucide-react";
+import { User, Mail, Pencil, MessageSquare, Phone, Globe, Tag } from "lucide-react";
 import { useSiteConfig } from "@/state/site-config";
+
+interface ExtendedContactFormData extends ContactFormData {
+  country?: string;
+  type?: string;
+  mobile?: string;
+}
 
 function Field({
   icon,
@@ -20,13 +26,46 @@ function Field({
   );
 }
 
+const COUNTRIES = [
+  { code: "US", name: "United States", flag: "🇺🇸" },
+  { code: "GB", name: "United Kingdom", flag: "🇬🇧" },
+  { code: "CA", name: "Canada", flag: "🇨🇦" },
+  { code: "AU", name: "Australia", flag: "🇦🇺" },
+  { code: "DE", name: "Germany", flag: "🇩🇪" },
+  { code: "FR", name: "France", flag: "🇫🇷" },
+  { code: "ES", name: "Spain", flag: "🇪🇸" },
+  { code: "IT", name: "Italy", flag: "🇮🇹" },
+  { code: "JP", name: "Japan", flag: "🇯🇵" },
+  { code: "CN", name: "China", flag: "🇨🇳" },
+  { code: "IN", name: "India", flag: "🇮🇳" },
+  { code: "BR", name: "Brazil", flag: "🇧🇷" },
+  { code: "MX", name: "Mexico", flag: "🇲🇽" },
+  { code: "AE", name: "United Arab Emirates", flag: "🇦🇪" },
+  { code: "SA", name: "Saudi Arabia", flag: "🇸🇦" },
+  { code: "EG", name: "Egypt", flag: "🇪🇬" },
+];
+
+const INQUIRY_TYPES = [
+  "General Inquiry",
+  "Support Request",
+  "Sales Question",
+  "Partnership",
+  "Technical Issue",
+  "Feature Request",
+  "Bug Report",
+  "Other",
+];
+
 export default function ContactSection() {
   const { state } = useSiteConfig();
-  const [form, setForm] = useState<ContactFormData>({
+  const [form, setForm] = useState<ExtendedContactFormData>({
     name: "",
     email: "",
     subject: "",
     message: "",
+    country: "",
+    type: "",
+    mobile: "",
   });
   const [errors, setErrors] = useState<
     Partial<Record<keyof ContactFormData, string>>
