@@ -1,6 +1,17 @@
 import { useEffect, useState } from "react";
 import { MessageItem } from "@shared/api";
-import { Search, Edit, Check, X, Trash2 } from "lucide-react";
+import { Search, Edit, Check, X, Trash2, Filter, Download, RefreshCw } from "lucide-react";
+import {
+  AdminPageHeader,
+  AdminCard,
+  AdminSection,
+  AdminButton,
+  AdminIconButton,
+  AdminInput,
+  AdminSelect,
+  AdminBadge,
+  AdminEmptyState
+} from "@/components/admin/AdminUI";
 
 interface Msg extends MessageItem {}
 
