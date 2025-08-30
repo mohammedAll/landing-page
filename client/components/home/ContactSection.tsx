@@ -275,13 +275,17 @@ export default function ContactSection() {
             {errors.recaptchaToken && <div>⚠️ {errors.recaptchaToken}</div>}
           </div>
           <div ref={recaptchaRef} />
-          <div>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
             <button
               type="submit"
-              className="h-12 w-48 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold shadow-lg hover:shadow-xl transition"
+              disabled={status === "Sending..."}
+              className="h-11 sm:h-12 w-full sm:w-auto px-8 rounded-xl bg-brand-600 hover:bg-brand-500 disabled:bg-brand-400 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200 text-sm sm:text-base"
             >
-              Send Your Message
+              {status === "Sending..." ? "Sending..." : "Send Message"}
             </button>
+            {status && status !== "Sending..." && (
+              <div className="text-sm text-neutral-300">{status}</div>
+            )}
           </div>
           {status && <div className="text-sm text-neutral-300">{status}</div>}
         </form>
