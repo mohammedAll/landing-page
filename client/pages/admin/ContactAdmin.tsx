@@ -6,7 +6,7 @@ interface Msg extends MessageItem {}
 const COUNTRIES = [
   { code: "US", name: "United States", flag: "🇺🇸" },
   { code: "GB", name: "United Kingdom", flag: "🇬🇧" },
-  { code: "CA", name: "Canada", flag: "🇨🇦" },
+  { code: "CA", name: "Canada", flag: "���🇦" },
   { code: "AU", name: "Australia", flag: "🇦🇺" },
   { code: "DE", name: "Germany", flag: "🇩🇪" },
   { code: "FR", name: "France", flag: "🇫🇷" },
@@ -95,23 +95,67 @@ export default function ContactAdmin() {
     };
   }, []);
 
-  const mark = (id: string, read: boolean) => {
-    const arr = msgs.map((m) => (m.id === id ? { ...m, read } : m));
-    setMsgs(arr);
-    localStorage.setItem("contactMessages", JSON.stringify(arr));
-    window.dispatchEvent(new CustomEvent("contact-messages-change"));
+  const mark = async (id: string, read: boolean) => {
+    try {
+      const response = await fetch(`/api/messages/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ read }),
+      });
+      if (response.ok) {
+        load(); // Reload to get updated data
+      }
+    } catch (error) {
+      // Fallback to localStorage
+      const arr = msgs.map((m) => (m.id === id ? { ...m, read } : m));
+      setMsgs(arr);
+      localStorage.setItem("contactMessages", JSON.stringify(arr));
+      window.dispatchEvent(new CustomEvent("contact-messages-change"));
+    }
   };
-  const remove = (id: string) => {
-    const arr = msgs.filter((m) => m.id !== id);
-    setMsgs(arr);
-    localStorage.setItem("contactMessages", JSON.stringify(arr));
-    window.dispatchEvent(new CustomEvent("contact-messages-change"));
+
+  const approve = async (id: string, approved: boolean) => {
+    try {
+      const response = await fetch(`/api/messages/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ approved }),
+      });
+      if (response.ok) {
+        load(); // Reload to get updated data
+      }
+    } catch (error) {
+      console.error("Failed to update approval status:", error);
+    }
   };
-  const markAllRead = () => {
-    const arr = msgs.map((m) => ({ ...m, read: true }));
-    setMsgs(arr);
-    localStorage.setItem("contactMessages", JSON.stringify(arr));
-    window.dispatchEvent(new CustomEvent("contact-messages-change"));
+
+  const remove = async (id: string) => {
+    try {
+      const response = await fetch(`/api/messages/${id}`, {
+        method: "DELETE",
+      });
+      if (response.ok) {
+        load(); // Reload to get updated data
+        if (selected?.id === id) {
+          setSelected(null);
+        }
+      }
+    } catch (error) {
+      // Fallback to localStorage
+      const arr = msgs.filter((m) => m.id !== id);
+      setMsgs(arr);
+      localStorage.setItem("contactMessages", JSON.stringify(arr));
+      window.dispatchEvent(new CustomEvent("contact-messages-change"));
+      if (selected?.id === id) {
+        setSelected(null);
+      }
+    }
+  };
+
+  const markAllRead = async () => {
+    // Update all messages to read = true
+    const promises = msgs.filter(m => !m.read).map(m => mark(m.id, true));
+    await Promise.all(promises);
   };
 
   const [recipient, setRecipient] = useState<string>(() => {
