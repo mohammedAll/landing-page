@@ -97,17 +97,24 @@ export default function BoxesAdmin() {
   );
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-semibold">Boxes Management</h2>
-        <button
-          onClick={add}
-          className="text-sm px-3 py-2 rounded-md bg-neutral-800 text-white"
-        >
-          Add Box
-        </button>
-      </div>
-      <div className="space-y-3">
+    <div className="space-y-8">
+      <AdminPageHeader
+        title="Content Boxes"
+        description="Create and manage feature boxes, cards, and content sections for your website."
+        action={
+          <div className="flex items-center gap-3">
+            <div className="text-sm text-gray-600">
+              {state.boxes.filter(b => !b.hidden).length} visible / {state.boxes.length} total
+            </div>
+            <AdminButton onClick={add}>
+              <Plus className="h-4 w-4 mr-2" />
+              Add Box
+            </AdminButton>
+          </div>
+        }
+      />
+
+      <div className="space-y-6">
         {items.map(({ live, draft }, i) => (
           <div
             key={live.id}
