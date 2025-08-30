@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { MessageItem } from "@shared/api";
+import { Search, Edit, Check, X, Trash2 } from "lucide-react";
 
 interface Msg extends MessageItem {}
 
@@ -46,9 +47,11 @@ function getCountryName(countryCode?: string): string {
 export default function ContactAdmin() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [filteredMsgs, setFilteredMsgs] = useState<Msg[]>([]);
-  const [selected, setSelected] = useState<Msg | null>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [filterCountry, setFilterCountry] = useState<string>("");
   const [filterType, setFilterType] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const load = async () => {
     try {
@@ -67,17 +70,31 @@ export default function ContactAdmin() {
     }
   };
 
-  // Filter messages based on country and type
+  // Filter messages based on country, type, and search query
   useEffect(() => {
     let filtered = [...msgs];
+    
     if (filterCountry) {
       filtered = filtered.filter(m => m.country === filterCountry);
     }
+    
     if (filterType) {
       filtered = filtered.filter(m => m.type === filterType);
     }
+    
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase().trim();
+      filtered = filtered.filter(m => 
+        m.name.toLowerCase().includes(query) ||
+        m.email.toLowerCase().includes(query) ||
+        m.subject.toLowerCase().includes(query) ||
+        m.message.toLowerCase().includes(query) ||
+        (m.mobile && m.mobile.includes(query))
+      );
+    }
+    
     setFilteredMsgs(filtered);
-  }, [msgs, filterCountry, filterType]);
+  }, [msgs, filterCountry, filterType, searchQuery]);
 
   useEffect(() => {
     load();
@@ -136,9 +153,6 @@ export default function ContactAdmin() {
       });
       if (response.ok) {
         load(); // Reload to get updated data
-        if (selected?.id === id) {
-          setSelected(null);
-        }
       }
     } catch (error) {
       // Fallback to localStorage
@@ -146,16 +160,51 @@ export default function ContactAdmin() {
       setMsgs(arr);
       localStorage.setItem("contactMessages", JSON.stringify(arr));
       window.dispatchEvent(new CustomEvent("contact-messages-change"));
-      if (selected?.id === id) {
-        setSelected(null);
-      }
     }
   };
 
-  const markAllRead = async () => {
-    // Update all messages to read = true
-    const promises = msgs.filter(m => !m.read).map(m => mark(m.id, true));
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedIds(new Set(filteredMsgs.map(m => m.id)));
+    } else {
+      setSelectedIds(new Set());
+    }
+  };
+
+  const handleSelectMessage = (id: string, checked: boolean) => {
+    const newSelected = new Set(selectedIds);
+    if (checked) {
+      newSelected.add(id);
+    } else {
+      newSelected.delete(id);
+    }
+    setSelectedIds(newSelected);
+  };
+
+  const bulkApprove = async () => {
+    const promises = Array.from(selectedIds).map(id => approve(id, true));
     await Promise.all(promises);
+    setSelectedIds(new Set());
+  };
+
+  const bulkDelete = async () => {
+    const promises = Array.from(selectedIds).map(id => remove(id));
+    await Promise.all(promises);
+    setSelectedIds(new Set());
+  };
+
+  const truncateText = (text: string, maxLength: number) => {
+    if (text.length <= maxLength) return text;
+    return text.substring(0, maxLength) + "...";
+  };
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric'
+    });
   };
 
   const [recipient, setRecipient] = useState<string>(() => {
@@ -168,6 +217,7 @@ export default function ContactAdmin() {
       return "";
     }
   });
+
   const saveRecipient = (v: string) => {
     setRecipient(v);
     try {
@@ -179,203 +229,237 @@ export default function ContactAdmin() {
       );
     } catch {}
   };
+
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-[400px_1fr] gap-4 lg:gap-6">
-      <div>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-semibold">Messages ({filteredMsgs.length})</h2>
-          <button
-            onClick={markAllRead}
-            className="text-xs px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200"
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold">Contact Messages</h2>
+        <div className="text-sm text-gray-600">
+          Total: {filteredMsgs.length} messages
+        </div>
+      </div>
+
+      {/* Filters and Search */}
+      <div className="bg-white p-4 rounded-lg border space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          {/* Search */}
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Quick search..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+            />
+          </div>
+
+          {/* Country Filter */}
+          <select
+            value={filterCountry}
+            onChange={(e) => setFilterCountry(e.target.value)}
+            className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
           >
-            Mark all read
-          </button>
-        </div>
+            <option value="">All Countries</option>
+            {COUNTRIES.map((country) => (
+              <option key={country.code} value={country.code}>
+                {country.flag} {country.name}
+              </option>
+            ))}
+          </select>
 
-        {/* Filters */}
-        <div className="mb-4 space-y-2">
-          <div className="flex items-center gap-2">
-            <label className="text-sm w-20">Country:</label>
-            <select
-              value={filterCountry}
-              onChange={(e) => setFilterCountry(e.target.value)}
-              className="border rounded px-2 py-1 text-sm flex-1"
-            >
-              <option value="">All Countries</option>
-              {COUNTRIES.map((country) => (
-                <option key={country.code} value={country.code}>
-                  {country.flag} {country.name}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="flex items-center gap-2">
-            <label className="text-sm w-20">Type:</label>
-            <select
-              value={filterType}
-              onChange={(e) => setFilterType(e.target.value)}
-              className="border rounded px-2 py-1 text-sm flex-1"
-            >
-              <option value="">All Types</option>
-              {INQUIRY_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
+          {/* Type Filter */}
+          <select
+            value={filterType}
+            onChange={(e) => setFilterType(e.target.value)}
+            className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+          >
+            <option value="">All Types</option>
+            {INQUIRY_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {type}
+              </option>
+            ))}
+          </select>
 
-        <div className="mb-3 flex items-center gap-2">
-          <label className="text-sm">Recipient email:</label>
+          {/* Recipient Email */}
           <input
             value={recipient}
             onChange={(e) => saveRecipient(e.target.value)}
-            className="border rounded px-2 py-1 text-sm flex-1"
-            placeholder="you@company.com"
+            className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+            placeholder="Recipient email"
           />
         </div>
 
-        <div className="bg-white rounded border divide-y max-h-[60vh] overflow-y-auto">
-          {filteredMsgs.map((m) => (
+        {/* Bulk Actions */}
+        {selectedIds.size > 0 && (
+          <div className="flex items-center gap-4 p-3 bg-blue-50 rounded-md">
+            <span className="text-sm font-medium text-blue-900">
+              {selectedIds.size} selected
+            </span>
             <button
-              key={m.id}
-              onClick={() => setSelected(m)}
-              className={`w-full text-left p-3 hover:bg-gray-50 ${!m.read ? "bg-blue-50" : ""} ${selected?.id === m.id ? "ring-2 ring-brand-500" : ""}`}
+              onClick={bulkApprove}
+              className="inline-flex items-center gap-1 px-3 py-1 bg-green-100 text-green-800 rounded-md text-sm hover:bg-green-200"
             >
-              <div className="flex items-center justify-between mb-1">
-                <div className="font-medium text-sm">{m.name}</div>
-                <div className="text-xs text-neutral-500">
-                  {new Date(m.at || Date.now()).toLocaleDateString()}
-                </div>
-              </div>
-              <div className="text-sm text-neutral-700 mb-1">{m.subject}</div>
-              <div className="flex items-center gap-2 text-xs">
-                {m.country && (
-                  <span>{getCountryFlag(m.country)} {getCountryName(m.country)}</span>
-                )}
-                {m.type && (
-                  <span className="bg-gray-100 px-1 rounded">{m.type}</span>
-                )}
-              </div>
-              <div className="flex items-center gap-1 mt-1">
-                {!m.read && (
-                  <span className="text-[10px] px-1.5 py-0.5 bg-blue-600 text-white rounded">
-                    NEW
-                  </span>
-                )}
-                {m.approved && (
-                  <span className="text-[10px] px-1.5 py-0.5 bg-green-600 text-white rounded">
-                    APPROVED
-                  </span>
-                )}
-              </div>
+              <Check className="h-4 w-4" />
+              Approve All
             </button>
-          ))}
-          {filteredMsgs.length === 0 && (
-            <div className="p-4 text-sm text-neutral-600">
-              {msgs.length === 0 ? "No messages yet." : "No messages match the selected filters."}
-            </div>
-          )}
-        </div>
-      </div>
-      <div>
-        {selected ? (
-          <div className="bg-white rounded border p-6 space-y-4">
-            <div className="flex items-start justify-between">
-              <div>
-                <h3 className="text-xl font-semibold mb-2">{selected.subject}</h3>
-                <div className="flex items-center gap-4 text-sm text-neutral-600">
-                  <span>ID: {selected.id}</span>
-                  <span>{new Date(selected.at || Date.now()).toLocaleString()}</span>
-                  {!selected.read && (
-                    <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">
-                      UNREAD
-                    </span>
-                  )}
-                  {selected.approved && (
-                    <span className="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">
-                      APPROVED
-                    </span>
-                  )}
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  onClick={() => mark(selected.id, !selected.read)}
-                  className="text-xs px-3 py-1 rounded bg-neutral-100 hover:bg-neutral-200"
-                >
-                  {selected.read ? "Mark Unread" : "Mark Read"}
-                </button>
-                <button
-                  onClick={() => approve(selected.id, !selected.approved)}
-                  className={`text-xs px-3 py-1 rounded ${
-                    selected.approved
-                      ? "bg-orange-100 hover:bg-orange-200 text-orange-800"
-                      : "bg-green-100 hover:bg-green-200 text-green-800"
-                  }`}
-                >
-                  {selected.approved ? "Unapprove" : "Approve"}
-                </button>
-                <button
-                  onClick={() => remove(selected.id)}
-                  className="text-xs px-3 py-1 rounded bg-red-100 hover:bg-red-200 text-red-800"
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-gray-50 rounded">
-              <div>
-                <label className="text-sm font-medium text-gray-600">Name</label>
-                <div className="font-medium">{selected.name}</div>
-              </div>
-              <div>
-                <label className="text-sm font-medium text-gray-600">Email</label>
-                <div>
-                  <a href={`mailto:${selected.email}`} className="text-brand-600 underline">
-                    {selected.email}
-                  </a>
-                </div>
-              </div>
-              {selected.country && (
-                <div>
-                  <label className="text-sm font-medium text-gray-600">Country</label>
-                  <div>{getCountryFlag(selected.country)} {getCountryName(selected.country)}</div>
-                </div>
-              )}
-              {selected.type && (
-                <div>
-                  <label className="text-sm font-medium text-gray-600">Type</label>
-                  <div>{selected.type}</div>
-                </div>
-              )}
-              {selected.mobile && (
-                <div>
-                  <label className="text-sm font-medium text-gray-600">Mobile</label>
-                  <div>
-                    <a href={`tel:${selected.mobile}`} className="text-brand-600 underline">
-                      {selected.mobile}
-                    </a>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div>
-              <label className="text-sm font-medium text-gray-600 block mb-2">Message</label>
-              <div className="p-4 bg-gray-50 rounded min-h-[120px]">
-                <p className="text-sm whitespace-pre-wrap leading-relaxed">{selected.message}</p>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="bg-white rounded border p-6 text-center text-neutral-600">
-            <div className="text-lg mb-2">📬</div>
-            <div>Select a message to view details</div>
+            <button
+              onClick={bulkDelete}
+              className="inline-flex items-center gap-1 px-3 py-1 bg-red-100 text-red-800 rounded-md text-sm hover:bg-red-200"
+            >
+              <Trash2 className="h-4 w-4" />
+              Delete All
+            </button>
           </div>
         )}
+      </div>
+
+      {/* Messages Table */}
+      <div className="bg-white rounded-lg border overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-gray-50 border-b">
+              <tr>
+                <th className="p-3 text-left">
+                  <input
+                    type="checkbox"
+                    checked={filteredMsgs.length > 0 && selectedIds.size === filteredMsgs.length}
+                    onChange={(e) => handleSelectAll(e.target.checked)}
+                    className="rounded border-gray-300"
+                  />
+                </th>
+                <th className="p-3 text-left font-medium text-gray-900">ID</th>
+                <th className="p-3 text-left font-medium text-gray-900">Country</th>
+                <th className="p-3 text-left font-medium text-gray-900">Type</th>
+                <th className="p-3 text-left font-medium text-gray-900">Name</th>
+                <th className="p-3 text-left font-medium text-gray-900">Mobile</th>
+                <th className="p-3 text-left font-medium text-gray-900">Subject</th>
+                <th className="p-3 text-left font-medium text-gray-900">Message</th>
+                <th className="p-3 text-left font-medium text-gray-900">Date</th>
+                <th className="p-3 text-left font-medium text-gray-900">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200">
+              {filteredMsgs.map((msg) => (
+                <tr 
+                  key={msg.id} 
+                  className={`hover:bg-gray-50 ${!msg.read ? 'bg-blue-50' : ''}`}
+                >
+                  <td className="p-3">
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.has(msg.id)}
+                      onChange={(e) => handleSelectMessage(msg.id, e.target.checked)}
+                      className="rounded border-gray-300"
+                    />
+                  </td>
+                  <td className="p-3 text-gray-900 font-mono text-xs">
+                    {msg.id.substring(0, 8)}...
+                  </td>
+                  <td className="p-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-lg">{getCountryFlag(msg.country)}</span>
+                      <span className="text-sm text-gray-600">
+                        {msg.country || "N/A"}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="p-3">
+                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs bg-gray-100 text-gray-800">
+                      {msg.type || "Other"}
+                    </span>
+                  </td>
+                  <td className="p-3 font-medium text-gray-900">
+                    <div>
+                      <div>{msg.name}</div>
+                      <div className="text-xs text-gray-500">{msg.email}</div>
+                    </div>
+                  </td>
+                  <td className="p-3 text-gray-600">
+                    {msg.mobile ? (
+                      <a href={`tel:${msg.mobile}`} className="text-brand-600 hover:underline">
+                        {msg.mobile}
+                      </a>
+                    ) : (
+                      <span className="text-gray-400">—</span>
+                    )}
+                  </td>
+                  <td className="p-3 text-gray-900 max-w-xs">
+                    <div className="truncate" title={msg.subject}>
+                      {truncateText(msg.subject, 30)}
+                    </div>
+                  </td>
+                  <td className="p-3 text-gray-600 max-w-xs">
+                    <div className="truncate" title={msg.message}>
+                      {truncateText(msg.message, 40)}
+                    </div>
+                  </td>
+                  <td className="p-3 text-gray-600 text-xs">
+                    {formatDate(msg.at || Date.now().toString())}
+                  </td>
+                  <td className="p-3">
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => setEditingId(editingId === msg.id ? null : msg.id)}
+                        className="p-1 text-blue-600 hover:bg-blue-100 rounded"
+                        title="Edit"
+                      >
+                        <Edit className="h-4 w-4" />
+                      </button>
+                      <button
+                        onClick={() => approve(msg.id, !msg.approved)}
+                        className={`p-1 rounded ${
+                          msg.approved 
+                            ? 'text-orange-600 hover:bg-orange-100' 
+                            : 'text-green-600 hover:bg-green-100'
+                        }`}
+                        title={msg.approved ? "Unapprove" : "Approve"}
+                      >
+                        {msg.approved ? <X className="h-4 w-4" /> : <Check className="h-4 w-4" />}
+                      </button>
+                      <button
+                        onClick={() => remove(msg.id)}
+                        className="p-1 text-red-600 hover:bg-red-100 rounded"
+                        title="Delete"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {filteredMsgs.length === 0 && (
+          <div className="p-8 text-center text-gray-500">
+            <div className="text-4xl mb-4">📬</div>
+            <div className="text-lg font-medium mb-2">No messages found</div>
+            <div className="text-sm">
+              {msgs.length === 0 
+                ? "No messages have been received yet." 
+                : "Try adjusting your search or filter criteria."}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Status Indicators */}
+      <div className="flex items-center gap-4 text-xs text-gray-600">
+        <div className="flex items-center gap-2">
+          <div className="w-3 h-3 bg-blue-100 rounded"></div>
+          <span>Unread</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-3 h-3 bg-green-100 rounded"></div>
+          <span>Approved</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-3 h-3 bg-gray-100 rounded"></div>
+          <span>Read</span>
+        </div>
       </div>
     </div>
   );
