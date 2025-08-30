@@ -1,7 +1,19 @@
 import { useSiteConfig } from "@/state/site-config";
 import { useEffect, useMemo, useState } from "react";
-import { GripVertical } from "lucide-react";
+import { GripVertical, Plus, Eye, EyeOff, Settings } from "lucide-react";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
+import {
+  AdminPageHeader,
+  AdminCard,
+  AdminSection,
+  AdminButton,
+  AdminIconButton,
+  AdminInput,
+  AdminSelect,
+  AdminBadge,
+  AdminEmptyState,
+  AdminFormGroup
+} from "@/components/admin/AdminUI";
 
 function expandShortHex(hex?: string): string | undefined {
   if (!hex) return hex;
