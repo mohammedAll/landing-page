@@ -592,12 +592,12 @@ export default function BoxesAdmin() {
                 />
 
                 <div className="flex items-center justify-end gap-2">
-                  <button
+                  <AdminButton
                     onClick={() => apply(live.id)}
-                    className="text-sm px-3 py-2 rounded-md bg-brand-600 text-white"
+                    variant="primary"
                   >
-                    Apply
-                  </button>
+                    Apply Changes
+                  </AdminButton>
                 </div>
               </div>
             </div>
