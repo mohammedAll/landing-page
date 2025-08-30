@@ -1,13 +1,46 @@
 import { useEffect, useState } from "react";
+import { MessageItem } from "@shared/api";
 
-interface Msg {
-  id: string;
-  name: string;
-  email: string;
-  subject: string;
-  message: string;
-  read?: boolean;
-  at?: string;
+interface Msg extends MessageItem {}
+
+const COUNTRIES = [
+  { code: "US", name: "United States", flag: "🇺🇸" },
+  { code: "GB", name: "United Kingdom", flag: "🇬🇧" },
+  { code: "CA", name: "Canada", flag: "🇨🇦" },
+  { code: "AU", name: "Australia", flag: "🇦🇺" },
+  { code: "DE", name: "Germany", flag: "🇩🇪" },
+  { code: "FR", name: "France", flag: "🇫🇷" },
+  { code: "ES", name: "Spain", flag: "🇪🇸" },
+  { code: "IT", name: "Italy", flag: "🇮🇹" },
+  { code: "JP", name: "Japan", flag: "🇯🇵" },
+  { code: "CN", name: "China", flag: "🇨🇳" },
+  { code: "IN", name: "India", flag: "🇮🇳" },
+  { code: "BR", name: "Brazil", flag: "🇧🇷" },
+  { code: "MX", name: "Mexico", flag: "🇲🇽" },
+  { code: "AE", name: "United Arab Emirates", flag: "🇦🇪" },
+  { code: "SA", name: "Saudi Arabia", flag: "🇸🇦" },
+  { code: "EG", name: "Egypt", flag: "🇪🇬" },
+];
+
+const INQUIRY_TYPES = [
+  "General Inquiry",
+  "Support Request",
+  "Sales Question",
+  "Partnership",
+  "Technical Issue",
+  "Feature Request",
+  "Bug Report",
+  "Other",
+];
+
+function getCountryFlag(countryCode?: string): string {
+  const country = COUNTRIES.find(c => c.code === countryCode);
+  return country ? country.flag : "🌍";
+}
+
+function getCountryName(countryCode?: string): string {
+  const country = COUNTRIES.find(c => c.code === countryCode);
+  return country ? country.name : countryCode || "Unknown";
 }
 
 export default function ContactAdmin() {
