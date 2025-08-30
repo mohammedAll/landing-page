@@ -1,6 +1,6 @@
 import { useSiteConfig } from "@/state/site-config";
 import { useEffect, useMemo, useState } from "react";
-import { GripVertical, Plus, Eye, EyeOff, Settings } from "lucide-react";
+import { GripVertical, Plus, Eye, EyeOff, Settings, Trash2 } from "lucide-react";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import {
   AdminPageHeader,
