@@ -287,7 +287,6 @@ export default function ContactSection() {
               <div className="text-sm text-neutral-300">{status}</div>
             )}
           </div>
-          {status && <div className="text-sm text-neutral-300">{status}</div>}
         </form>
       </div>
     </section>
