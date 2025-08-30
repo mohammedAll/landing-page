@@ -141,10 +141,21 @@ export default function ContactSection() {
           email: form.email,
           subject: form.subject,
           message: form.message,
+          country: form.country,
+          type: form.type,
+          mobile: form.mobile,
         }),
       });
       setStatus(data.message);
-      setForm({ name: "", email: "", subject: "", message: "" });
+      setForm({
+        name: "",
+        email: "",
+        subject: "",
+        message: "",
+        country: "",
+        type: "",
+        mobile: "",
+      });
     } catch (err) {
       setStatus("Something went wrong. Please try again.");
     }
