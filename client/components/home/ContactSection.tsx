@@ -201,7 +201,48 @@ export default function ContactSection() {
               />
             </Field>
           </div>
-          <div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <Field icon={<Globe className="h-4 w-4" />}>
+              <select
+                value={form.country}
+                onChange={(e) => setForm({ ...form, country: e.target.value })}
+                className="w-full h-12 rounded-xl bg-[#2a2a2a] pl-10 pr-3 border border-[#444] text-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              >
+                <option value="">Select your country</option>
+                {COUNTRIES.map((country) => (
+                  <option key={country.code} value={country.code}>
+                    {country.flag} {country.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field icon={<Tag className="h-4 w-4" />}>
+              <select
+                value={form.type}
+                onChange={(e) => setForm({ ...form, type: e.target.value })}
+                className="w-full h-12 rounded-xl bg-[#2a2a2a] pl-10 pr-3 border border-[#444] text-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              >
+                <option value="">Select inquiry type</option>
+                {INQUIRY_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <Field icon={<Phone className="h-4 w-4" />}>
+              <input
+                value={form.mobile}
+                onChange={(e) => setForm({ ...form, mobile: e.target.value })}
+                placeholder="Mobile number (optional)"
+                type="tel"
+                className="w-full h-12 rounded-xl bg-[#2a2a2a] pl-10 pr-3 border border-[#444] placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              />
+            </Field>
             <Field icon={<Pencil className="h-4 w-4" />}>
               <input
                 value={form.subject}
