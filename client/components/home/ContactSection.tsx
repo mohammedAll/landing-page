@@ -166,7 +166,7 @@ export default function ContactSection() {
   return (
     <section
       id="contact"
-      className="mx-auto max-w-[1200px] px-6 mt-16"
+      className="mx-auto max-w-[1200px] px-4 sm:px-6 mt-16"
       style={{
         paddingTop: pad,
         paddingBottom: pad,
@@ -174,7 +174,7 @@ export default function ContactSection() {
       }}
     >
       <div
-        className="mx-auto max-w-[800px] rounded-2xl text-white p-8 shadow-2xl border border-white/10"
+        className="mx-auto max-w-[800px] rounded-2xl text-white p-6 sm:p-8 shadow-2xl border border-white/10"
         style={{ background: state.theme.contactSectionBg || "#1a1a1a" }}
       >
         <h2 className="text-2xl font-bold mb-2">Let’s Talk</h2>
