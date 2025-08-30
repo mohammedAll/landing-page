@@ -50,21 +50,48 @@ export default function ContactAdmin() {
   const [filterCountry, setFilterCountry] = useState<string>("");
   const [filterType, setFilterType] = useState<string>("");
 
-  const load = () => {
+  const load = async () => {
     try {
-      setMsgs(JSON.parse(localStorage.getItem("contactMessages") || "[]"));
+      // First try to load from API
+      const response = await fetch("/api/messages");
+      if (response.ok) {
+        const data = await response.json();
+        setMsgs(data.items || []);
+      } else {
+        // Fallback to localStorage
+        setMsgs(JSON.parse(localStorage.getItem("contactMessages") || "[]"));
+      }
     } catch {
-      setMsgs([]);
+      // Fallback to localStorage
+      setMsgs(JSON.parse(localStorage.getItem("contactMessages") || "[]"));
     }
   };
+
+  // Filter messages based on country and type
+  useEffect(() => {
+    let filtered = [...msgs];
+    if (filterCountry) {
+      filtered = filtered.filter(m => m.country === filterCountry);
+    }
+    if (filterType) {
+      filtered = filtered.filter(m => m.type === filterType);
+    }
+    setFilteredMsgs(filtered);
+  }, [msgs, filterCountry, filterType]);
+
   useEffect(() => {
     load();
     const onAny = () => load();
     window.addEventListener("storage", onAny);
     window.addEventListener("contact-messages-change", onAny as any);
+
+    // Set up polling for real-time updates
+    const interval = setInterval(load, 5000); // Check for updates every 5 seconds
+
     return () => {
       window.removeEventListener("storage", onAny);
       window.removeEventListener("contact-messages-change", onAny as any);
+      clearInterval(interval);
     };
   }, []);
 
