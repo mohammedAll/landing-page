@@ -116,9 +116,9 @@ export default function BoxesAdmin() {
 
       <div className="space-y-6">
         {items.map(({ live, draft }, i) => (
-          <div
+          <AdminCard
             key={live.id}
-            className="bg-white p-4 rounded-md border"
+            className="relative"
             onDragOver={(e) => e.preventDefault()}
             onDrop={() => onDrop(i)}
           >
@@ -597,7 +597,7 @@ export default function BoxesAdmin() {
                 </div>
               </div>
             </div>
-          </div>
+          </AdminCard>
         ))}
       </div>
       <div className="text-sm text-neutral-600 mt-3">
