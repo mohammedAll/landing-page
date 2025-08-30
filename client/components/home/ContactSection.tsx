@@ -266,6 +266,9 @@ export default function ContactSection() {
           <div className="text-red-400 text-sm space-y-1">
             {errors.name && <div>👤 {errors.name}</div>}
             {errors.email && <div>✉️ {errors.email}</div>}
+            {errors.country && <div>🌍 {errors.country}</div>}
+            {errors.type && <div>🏷️ {errors.type}</div>}
+            {errors.mobile && <div>📱 {errors.mobile}</div>}
             {errors.subject && <div>📝 {errors.subject}</div>}
             {errors.message && <div>💬 {errors.message}</div>}
             {errors.recaptchaToken && <div>⚠️ {errors.recaptchaToken}</div>}
