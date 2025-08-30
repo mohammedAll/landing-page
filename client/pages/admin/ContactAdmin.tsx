@@ -45,7 +45,10 @@ function getCountryName(countryCode?: string): string {
 
 export default function ContactAdmin() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [filteredMsgs, setFilteredMsgs] = useState<Msg[]>([]);
   const [selected, setSelected] = useState<Msg | null>(null);
+  const [filterCountry, setFilterCountry] = useState<string>("");
+  const [filterType, setFilterType] = useState<string>("");
 
   const load = () => {
     try {
