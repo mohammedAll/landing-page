@@ -19,7 +19,7 @@ const COUNTRIES = [
   { code: "MX", name: "Mexico", flag: "🇲🇽" },
   { code: "AE", name: "United Arab Emirates", flag: "🇦🇪" },
   { code: "SA", name: "Saudi Arabia", flag: "🇸🇦" },
-  { code: "EG", name: "Egypt", flag: "🇪��" },
+  { code: "EG", name: "Egypt", flag: "🇪🇬" },
 ];
 
 const INQUIRY_TYPES = [
@@ -281,35 +281,99 @@ export default function ContactAdmin() {
       </div>
       <div>
         {selected ? (
-          <div className="bg-white rounded border p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-semibold">{selected.subject}</h3>
-              <div className="space-x-2">
+          <div className="bg-white rounded border p-6 space-y-4">
+            <div className="flex items-start justify-between">
+              <div>
+                <h3 className="text-xl font-semibold mb-2">{selected.subject}</h3>
+                <div className="flex items-center gap-4 text-sm text-neutral-600">
+                  <span>ID: {selected.id}</span>
+                  <span>{new Date(selected.at || Date.now()).toLocaleString()}</span>
+                  {!selected.read && (
+                    <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">
+                      UNREAD
+                    </span>
+                  )}
+                  {selected.approved && (
+                    <span className="px-2 py-1 bg-green-100 text-green-800 rounded text-xs">
+                      APPROVED
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
                 <button
-                  onClick={() => mark(selected.id, true)}
-                  className="text-xs px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200"
+                  onClick={() => mark(selected.id, !selected.read)}
+                  className="text-xs px-3 py-1 rounded bg-neutral-100 hover:bg-neutral-200"
                 >
-                  Mark read
+                  {selected.read ? "Mark Unread" : "Mark Read"}
+                </button>
+                <button
+                  onClick={() => approve(selected.id, !selected.approved)}
+                  className={`text-xs px-3 py-1 rounded ${
+                    selected.approved
+                      ? "bg-orange-100 hover:bg-orange-200 text-orange-800"
+                      : "bg-green-100 hover:bg-green-200 text-green-800"
+                  }`}
+                >
+                  {selected.approved ? "Unapprove" : "Approve"}
                 </button>
                 <button
                   onClick={() => remove(selected.id)}
-                  className="text-xs px-2 py-1 rounded bg-red-100 hover:bg-red-200"
+                  className="text-xs px-3 py-1 rounded bg-red-100 hover:bg-red-200 text-red-800"
                 >
                   Delete
                 </button>
               </div>
             </div>
-            <div className="text-sm">
-              From: <span className="font-medium">{selected.name}</span> •{" "}
-              <a href={`mailto:${selected.email}`} className="underline">
-                {selected.email}
-              </a>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-gray-50 rounded">
+              <div>
+                <label className="text-sm font-medium text-gray-600">Name</label>
+                <div className="font-medium">{selected.name}</div>
+              </div>
+              <div>
+                <label className="text-sm font-medium text-gray-600">Email</label>
+                <div>
+                  <a href={`mailto:${selected.email}`} className="text-brand-600 underline">
+                    {selected.email}
+                  </a>
+                </div>
+              </div>
+              {selected.country && (
+                <div>
+                  <label className="text-sm font-medium text-gray-600">Country</label>
+                  <div>{getCountryFlag(selected.country)} {getCountryName(selected.country)}</div>
+                </div>
+              )}
+              {selected.type && (
+                <div>
+                  <label className="text-sm font-medium text-gray-600">Type</label>
+                  <div>{selected.type}</div>
+                </div>
+              )}
+              {selected.mobile && (
+                <div>
+                  <label className="text-sm font-medium text-gray-600">Mobile</label>
+                  <div>
+                    <a href={`tel:${selected.mobile}`} className="text-brand-600 underline">
+                      {selected.mobile}
+                    </a>
+                  </div>
+                </div>
+              )}
             </div>
-            <p className="text-sm whitespace-pre-wrap">{selected.message}</p>
+
+            <div>
+              <label className="text-sm font-medium text-gray-600 block mb-2">Message</label>
+              <div className="p-4 bg-gray-50 rounded min-h-[120px]">
+                <p className="text-sm whitespace-pre-wrap leading-relaxed">{selected.message}</p>
+              </div>
+            </div>
           </div>
         ) : (
-          <div className="text-sm text-neutral-600">
-            Select a message to view details.
+          <div className="bg-white rounded border p-6 text-center text-neutral-600">
+            <div className="text-lg mb-2">📬</div>
+            <div>Select a message to view details</div>
           </div>
         )}
       </div>
