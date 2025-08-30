@@ -6,7 +6,7 @@ interface Msg extends MessageItem {}
 const COUNTRIES = [
   { code: "US", name: "United States", flag: "🇺🇸" },
   { code: "GB", name: "United Kingdom", flag: "🇬🇧" },
-  { code: "CA", name: "Canada", flag: "���🇦" },
+  { code: "CA", name: "Canada", flag: "🇨🇦" },
   { code: "AU", name: "Australia", flag: "🇦🇺" },
   { code: "DE", name: "Germany", flag: "🇩🇪" },
   { code: "FR", name: "France", flag: "🇫🇷" },
@@ -19,7 +19,7 @@ const COUNTRIES = [
   { code: "MX", name: "Mexico", flag: "🇲🇽" },
   { code: "AE", name: "United Arab Emirates", flag: "🇦🇪" },
   { code: "SA", name: "Saudi Arabia", flag: "🇸🇦" },
-  { code: "EG", name: "Egypt", flag: "🇪🇬" },
+  { code: "EG", name: "Egypt", flag: "🇪��" },
 ];
 
 const INQUIRY_TYPES = [
@@ -180,10 +180,10 @@ export default function ContactAdmin() {
     } catch {}
   };
   return (
-    <div className="grid grid-cols-1 md:grid-cols-[320px_1fr] gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-[400px_1fr] gap-6">
       <div>
-        <div className="flex items-center justify-between mb-2">
-          <h2 className="text-xl font-semibold">Messages</h2>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-xl font-semibold">Messages ({filteredMsgs.length})</h2>
           <button
             onClick={markAllRead}
             className="text-xs px-2 py-1 rounded bg-neutral-100 hover:bg-neutral-200"
@@ -191,38 +191,91 @@ export default function ContactAdmin() {
             Mark all read
           </button>
         </div>
+
+        {/* Filters */}
+        <div className="mb-4 space-y-2">
+          <div className="flex items-center gap-2">
+            <label className="text-sm w-20">Country:</label>
+            <select
+              value={filterCountry}
+              onChange={(e) => setFilterCountry(e.target.value)}
+              className="border rounded px-2 py-1 text-sm flex-1"
+            >
+              <option value="">All Countries</option>
+              {COUNTRIES.map((country) => (
+                <option key={country.code} value={country.code}>
+                  {country.flag} {country.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex items-center gap-2">
+            <label className="text-sm w-20">Type:</label>
+            <select
+              value={filterType}
+              onChange={(e) => setFilterType(e.target.value)}
+              className="border rounded px-2 py-1 text-sm flex-1"
+            >
+              <option value="">All Types</option>
+              {INQUIRY_TYPES.map((type) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
         <div className="mb-3 flex items-center gap-2">
           <label className="text-sm">Recipient email:</label>
           <input
             value={recipient}
             onChange={(e) => saveRecipient(e.target.value)}
-            className="border rounded px-2 py-1 text-sm"
+            className="border rounded px-2 py-1 text-sm flex-1"
             placeholder="you@company.com"
           />
         </div>
-        <div className="bg-white rounded border divide-y">
-          {msgs.map((m) => (
+
+        <div className="bg-white rounded border divide-y max-h-[60vh] overflow-y-auto">
+          {filteredMsgs.map((m) => (
             <button
               key={m.id}
               onClick={() => setSelected(m)}
-              className={`w-full text-left p-3 ${!m.read ? "bg-neutral-50" : ""}`}
+              className={`w-full text-left p-3 hover:bg-gray-50 ${!m.read ? "bg-blue-50" : ""} ${selected?.id === m.id ? "ring-2 ring-brand-500" : ""}`}
             >
-              <div className="flex items-center justify-between">
-                <div className="font-medium">{m.name}</div>
+              <div className="flex items-center justify-between mb-1">
+                <div className="font-medium text-sm">{m.name}</div>
                 <div className="text-xs text-neutral-500">
-                  {new Date(m.at || Date.now()).toLocaleString()}
+                  {new Date(m.at || Date.now()).toLocaleDateString()}
                 </div>
               </div>
-              <div className="text-sm text-neutral-700">{m.subject}</div>
-              {!m.read && (
-                <span className="inline-block mt-1 text-[10px] px-1.5 py-0.5 bg-brand-600 text-white rounded">
-                  NEW
-                </span>
-              )}
+              <div className="text-sm text-neutral-700 mb-1">{m.subject}</div>
+              <div className="flex items-center gap-2 text-xs">
+                {m.country && (
+                  <span>{getCountryFlag(m.country)} {getCountryName(m.country)}</span>
+                )}
+                {m.type && (
+                  <span className="bg-gray-100 px-1 rounded">{m.type}</span>
+                )}
+              </div>
+              <div className="flex items-center gap-1 mt-1">
+                {!m.read && (
+                  <span className="text-[10px] px-1.5 py-0.5 bg-blue-600 text-white rounded">
+                    NEW
+                  </span>
+                )}
+                {m.approved && (
+                  <span className="text-[10px] px-1.5 py-0.5 bg-green-600 text-white rounded">
+                    APPROVED
+                  </span>
+                )}
+              </div>
             </button>
           ))}
-          {msgs.length === 0 && (
-            <div className="p-4 text-sm text-neutral-600">No messages yet.</div>
+          {filteredMsgs.length === 0 && (
+            <div className="p-4 text-sm text-neutral-600">
+              {msgs.length === 0 ? "No messages yet." : "No messages match the selected filters."}
+            </div>
           )}
         </div>
       </div>
